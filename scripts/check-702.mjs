@@ -51,9 +51,6 @@ try {
   // --fix iterates the downport rule to a fixpoint; what it cannot lower it
   // leaves as an issue, which the lint below reports
   run(['--fix', CONFIG]);
-  // abaplint lowers a failing table expression to RAISE EXCEPTION TYPE
-  // cx_sy_itab_line_not_found, which 7.02 does not have
-  spawnSync('sh', ['-c', "find src -type f -name '*.abap' -exec sed -i -e 's/ RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/ ASSERT 1 = 0/g' {} +"], { cwd: dir });
   const lint = run([CONFIG]);
   const out = `${lint.stdout}${lint.stderr}`;
   process.stdout.write(out.split('\n').filter((l) => /\[E\]|\[W\]|issue\(s\) found/.test(l)).join('\n') + '\n');
