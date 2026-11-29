@@ -83,11 +83,12 @@ that one counts.
 
 ## Why `GET PERMISSIONS` sits in a class of its own
 
-abaplint has no grammar for `GET PERMISSIONS` at any language version, so a file
-containing it does not parse. `Z2UI5_CL_SMPS_PERM_REQ` holds that one statement
-and nothing else, and is listed in `noIssues` in `abaplint.jsonc` — the same way
-the RAP event handler of [`05`](../05/README.md) is. The sample app that calls
-it, `Z2UI5_CL_SMPS_APP_017`, stays fully checked.
+`Z2UI5_CL_SMPS_PERM_REQ` holds that one statement and nothing else. Before
+abaplint 2.120.125 there was no grammar for `GET PERMISSIONS`, so a file
+containing it did not parse and the class was listed in `noIssues` in
+`abaplint.jsonc`, while the sample app that calls it, `Z2UI5_CL_SMPS_APP_017`,
+stayed fully checked. abaplint parses the statement now, and the class is
+checked like every other one.
 
 ## Where to go next
 

@@ -1,8 +1,7 @@
 "! <p class="shorttext synchronized">abap2UI5 RAP sample - request permissions</p>
 "! Asks the business object z2ui5_r_smps_req which operations its feature
 "! control allows per request - the one GET PERMISSIONS statement of package
-"! 12, kept in a class of its own because abaplint has no grammar for it (see
-"! the noIssues entry in abaplint.jsonc). z2ui5_cl_smps_app_017 calls it.
+"! 12, in a class of its own. z2ui5_cl_smps_app_017 calls it.
 CLASS z2ui5_cl_smps_perm_req DEFINITION PUBLIC FINAL CREATE PUBLIC.
 
   PUBLIC SECTION.
