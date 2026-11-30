@@ -30,6 +30,7 @@ CLASS z2ui5_cl_smps_app_481 IMPLEMENTATION.
     ELSEIF client->check_on_event( `READ_PARAMS` ).
 
       DATA(text) = `Start Parameter: `.
+      " abap2ui5lint-disable-next-line start-param-by-hand -- lists every parameter the tile passed, so it reads the whole table; get_start_param( ) answers one name (z2ui5_cl_smps_app_484)
       DATA(t_params) = client->get( )-t_comp_params.
       LOOP AT t_params INTO DATA(s_param).
         text = |{ text } / { s_param-n } = { s_param-v }|.

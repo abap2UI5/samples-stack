@@ -40,10 +40,10 @@ buttons instead.
 
 | Sample | Shows |
 |---|---|
-| [`481`](z2ui5_cl_smps_app_481.clas.abap) | read the startup parameters the tile passed in — `client->get( )-t_comp_params` |
+| [`481`](z2ui5_cl_smps_app_481.clas.abap) | read the startup parameters the tile passed in — all of them, `client->get( )-t_comp_params`; for one parameter by name see `484` |
 | [`482`](z2ui5_cl_smps_app_482.clas.abap) | set the shell title from the backend — `follow_up_action( cs_event-set_title_launchpad )` |
 | [`483`](z2ui5_cl_smps_app_483.clas.abap) | cross-app navigation, **sender** — hands two values over to another tile |
-| [`484`](z2ui5_cl_smps_app_484.clas.abap) | cross-app navigation, **receiver** — reads them back out of its startup parameters |
+| [`484`](z2ui5_cl_smps_app_484.clas.abap) | cross-app navigation, **receiver** — reads them back out of its startup parameters — `client->get_start_param( )`. Needs abap2UI5 1.151.0 or newer |
 | [`025`](z2ui5_cl_smps_app_025.clas.abap) | build the URL of a launchpad app from semantic object, action and parameters — `cl_lsapi_manager` where the system has it, an intent URL of its own where it does not. Runs standalone too |
 | [`026`](z2ui5_cl_smps_app_026.clas.abap) | a **smart link popover** — asks the launchpad which apps the user may open for a product and lists them next to the pressed link — `follow_up_action( cs_event-cross_app_nav_get_links )` |
 | [`027`](z2ui5_cl_smps_app_027.clas.abap) | the launchpad's **full width** instead of the letterbox — `follow_up_action( cs_event-set_app_full_width )` with `X`, and without an argument back to the letterbox. Needs abap2UI5 newer than 1.148.0 |
@@ -70,8 +70,11 @@ press = client->follow_up_action(
 
 The second argument is the bound structure, and it is what turns a navigation into a
 handover: its components arrive at the receiver as startup parameters, so `484`
-finds `PRODUCT` and `QUANTITY` in `t_comp_params` and shows them — exactly the same
-table `481` reads, only filled by the sender instead of by a URL.
+reads `PRODUCT` and `QUANTITY` with `client->get_start_param( )` and shows them —
+the same `t_comp_params` table `481` lists, only filled by the sender instead of by
+a URL. `get_start_param( )` asks the URL query first, then that table, then the
+query of the launchpad intent, and matches the name without regard to case
+(abap2UI5 1.151.0 or newer).
 
 That indirection is the point. The sender knows a semantic object; the launchpad
 decides which app answers to it. Configure two target mappings for the pair:
