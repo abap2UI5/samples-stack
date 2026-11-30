@@ -46,13 +46,13 @@
   },
   "config": {
     "renameSkip": {
-      "src/03/": "RAP: the CDS root entity Z2UI5_R_SMPS_TRV and its behavior definition - abaplint 2.120.120 renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
-      "src/04/": "RAP with Draft: the CDS root entity and behavior definition - abaplint 2.120.120 renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
-      "src/05/": "Business Events: CDS entities, behavior definitions, a service definition and binding (SRVD, SRVB) and an event binding (G4BA) - abaplint 2.120.120 renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them, nor SRVD/SRVB/G4BA (abaplint-rename-cds-rap, abaplint-rename-gateway-objects)",
-      "src/07/": "AMC/APC: the APC application (SAPC), the AMC channel (SAMC), their authorization defaults (SUSH) and the ICF node name the handler class and the channel - abaplint 2.120.120 renames none of them (abaplint-rename-connectivity-mime-objects, abaplint-rename-authorization-objects)",
-      "src/08/": "MIME: the class plays the two MIME objects (SMIM) of src/08/01, which abaplint 2.120.120 cannot rename (abaplint-rename-connectivity-mime-objects)",
-      "src/11/": "RAP File Upload: CDS entities and behavior definitions - abaplint 2.120.120 renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
-      "src/12/": "RAP Actions & Permissions: CDS entities and behavior definitions - abaplint 2.120.120 renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
+      "src/03/": "RAP: the CDS root entity Z2UI5_R_SMPS_TRV and its behavior definition - abaplint renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
+      "src/04/": "RAP with Draft: the CDS root entity and behavior definition - abaplint renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
+      "src/05/": "Business Events: CDS entities, behavior definitions, a service definition and binding (SRVD, SRVB) and an event binding (G4BA) - abaplint renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them, nor SRVD/SRVB/G4BA (abaplint-rename-cds-rap, abaplint-rename-gateway-objects)",
+      "src/07/": "AMC/APC: the APC application (SAPC), the AMC channel (SAMC), their authorization defaults (SUSH) and the ICF node name the handler class and the channel - abaplint renames none of them (abaplint-rename-connectivity-mime-objects, abaplint-rename-authorization-objects)",
+      "src/08/": "MIME: the class plays the two MIME objects (SMIM) of src/08/01, which abaplint cannot rename (abaplint-rename-connectivity-mime-objects)",
+      "src/11/": "RAP File Upload: CDS entities and behavior definitions - abaplint renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
+      "src/12/": "RAP Actions & Permissions: CDS entities and behavior definitions - abaplint renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
       "src/13/": "Excel & E-Mail: creates travels in the RAP business object of src/03 with EML, so it goes where src/03 goes (abaplint-rename-cds-rap)"
     }
   }

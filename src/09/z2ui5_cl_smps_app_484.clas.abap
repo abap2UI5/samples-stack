@@ -29,12 +29,8 @@ CLASS z2ui5_cl_smps_app_484 IMPLEMENTATION.
     " are read ahead of it, on every roundtrip and not only on the first one
     check_launchpad_active = client->get( )-check_launchpad_active.
 
-    DATA(t_params) = client->get( )-t_comp_params.
-    TRY.
-        product = t_params[ n = `PRODUCT` ]-v.
-        quantity = t_params[ n = `QUANTITY` ]-v.
-      CATCH cx_sy_itab_line_not_found ##NO_HANDLER.
-    ENDTRY.
+    product  = client->get_start_param( `PRODUCT` ).
+    quantity = client->get_start_param( `QUANTITY` ).
 
     IF client->check_on_navigated( ).
       view_display( ).
@@ -62,7 +58,7 @@ CLASS z2ui5_cl_smps_app_484 IMPLEMENTATION.
     page->tag( `MessageStrip`
         )->a( n = `text`     v = `RECEIVER side of launchpad cross-app navigation: started via the sender ` &&
                    `tile (z2ui5_cl_smps_app_483), it reads the Product and Quantity values the ` &&
-                   `sender handed over from its startup parameters (t_comp_params) and shows ` &&
+                   `sender handed over from its startup parameters (get_start_param) and shows ` &&
                    `them below. ` &&
                    `The button navigates back to the sender the same way. Only works inside ` &&
                    `a launchpad with both tiles configured.`
