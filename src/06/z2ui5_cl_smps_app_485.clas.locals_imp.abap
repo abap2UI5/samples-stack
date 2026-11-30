@@ -2,11 +2,12 @@
 " message in sy-msg*, not with an exception - so they need one of their own to
 " carry that text out to the app. It is local on purpose: this repository ships
 " no exception class (see the note in z2ui5_cl_smps_context), and the framework's
-" z2ui5_cx_util_error, which this sample used to borrow, sits in abap2UI5's
-" frozen src/99 - shipped so old installations keep compiling, with no new
-" consumers allowed. Unchecked (cx_no_check), so acquire_lock and
-" get_lock_counter keep their signatures and the exception travels through
-" on_event to the handler in z2ui5_if_app~main.
+" z2ui5_cx_util_error, which this sample used to borrow, left abap2UI5 in
+" 1.149.0 for abap2UI5-ext - the frozen legacy objects a system that still
+" uses them installs next to abap2UI5, with no new consumers wanted. Unchecked
+" (cx_no_check), so acquire_lock and get_lock_counter keep their signatures
+" and the exception travels through on_event to the handler in
+" z2ui5_if_app~main.
 CLASS lcx_error DEFINITION INHERITING FROM cx_no_check FINAL CREATE PUBLIC.
   PUBLIC SECTION.
 
