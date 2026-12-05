@@ -97,13 +97,15 @@ CLASS z2ui5_cl_smps_llm_sm59 IMPLEMENTATION.
       " the usual causes: no SSL client PSE trusting the endpoint (STRUST),
       " a proxy the destination does not name, a host the system cannot resolve
       client->get_last_error( IMPORTING message = message ).
-      client->close( EXCEPTIONS OTHERS = 1 ).
+      " already failing: a close that fails as well changes nothing reported
+      client->close( EXCEPTIONS OTHERS = 1 ) ##SUBRC_OK.
       z2ui5_cx_smps_llm=>raise( |SM59 destination { destination }: { message }| ).
     ENDIF.
 
     client->response->get_status( IMPORTING code = result-status ).
     DATA(raw) = client->response->get_data( ).
-    client->close( EXCEPTIONS OTHERS = 1 ).
+    " the response is read: a close that fails leaves nothing to undo
+    client->close( EXCEPTIONS OTHERS = 1 ) ##SUBRC_OK.
 
     " a body that is not UTF-8 - typically the HTML error page of a proxy or
     " gateway in its own code page - raises a dynamic check exception the
