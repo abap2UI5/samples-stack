@@ -17,22 +17,25 @@ ENDCLASS.
 CLASS z2ui5_cl_smps_app_481 IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+      DATA text TYPE string.
+      DATA t_params TYPE z2ui5_if_client=>ty_t_name_value.
+      DATA s_param LIKE LINE OF t_params.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
       IF client->get( )-check_launchpad_active = abap_false.
         client->message_box_display( `No Launchpad Active, Sample not working!` ).
       ENDIF.
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( `READ_PARAMS` ).
+    ELSEIF client->check_on_event( `READ_PARAMS` ) IS NOT INITIAL.
 
-      DATA(text) = `Start Parameter: `.
+      text = `Start Parameter: `.
       " abap2ui5lint-disable-next-line start-param-by-hand -- lists every parameter the tile passed, so it reads the whole table; get_start_param( ) answers one name (z2ui5_cl_smps_app_484)
-      DATA(t_params) = client->get( )-t_comp_params.
-      LOOP AT t_params INTO DATA(s_param).
+      t_params = client->get( )-t_comp_params.
+      LOOP AT t_params INTO s_param.
         text = |{ text } / { s_param-n } = { s_param-v }|.
       ENDLOOP.
       client->message_box_display( text ).
@@ -44,14 +47,16 @@ CLASS z2ui5_cl_smps_app_481 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `showHeader` b = abap_false ).
     page->tag( `MessageStrip`
