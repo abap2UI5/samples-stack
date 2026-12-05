@@ -240,8 +240,15 @@ CLASS z2ui5_cl_smps_app_025 IMPLEMENTATION.
         " this sample
         LOOP AT s_method-parameters INTO DATA(s_param).
 
-          DATA(type) = class_descr->get_method_parameter_type( p_method_name    = method_name
-                                                               p_parameter_name = s_param-name ).
+          class_descr->get_method_parameter_type( EXPORTING  p_method_name       = method_name
+                                                             p_parameter_name    = s_param-name
+                                                  RECEIVING  p_descr_ref         = DATA(type)
+                                                  EXCEPTIONS parameter_not_found = 1
+                                                             method_not_found    = 2
+                                                             OTHERS              = 3 ).
+          IF sy-subrc <> 0.
+            CONTINUE.
+          ENDIF.
           CREATE DATA value_ref TYPE HANDLE type.
           ASSIGN value_ref->* TO <value>.
 
