@@ -30,6 +30,17 @@ jobs:
     - run: npm ci
     - name: Downport, lint, drop what has no 7.02 form
       run: node scripts/check-702.mjs --in-place
+    # the branch keeps main's abaplint.jsonc (v757); its namespace rename
+    # (build-namespace, 702-#z2ui5#) checks the tree with the 7.02 config,
+    # the one the tree was linted with above - only on 702, never on main
+    - name: The rename of 702 takes the 7.02 config
+      run: |
+        node -e '
+          const fs = require("fs");
+          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          pkg.config = { ...pkg.config, renameLint: ".github/abaplint/abap_702.jsonc" };
+          fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+        '
     - name: Commit and push to 702
       run: |
         git config --global user.name 'github-actions[bot]'
