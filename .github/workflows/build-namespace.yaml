@@ -6,6 +6,7 @@ name: build-namespace
 # variant, the same names in every abap2UI5 repository:
 #
 #   standard-#z2ui5#   Standard ABAP
+#   702-#z2ui5#        Standard ABAP from 7.02, the downported sources
 #
 # (# for the / of the namespace, as abapGit writes it; a git branch cannot
 # end in /). Each one is built from the delivery branch of its variant - the
@@ -58,6 +59,8 @@ jobs:
         include:
           - target: 'standard-#z2ui5#'
             source: 'main'
+          - target: '702-#z2ui5#'
+            source: '702'
     env:
       NAMESPACE: /z2ui5/
       TARGET: ${{ matrix.target }}
