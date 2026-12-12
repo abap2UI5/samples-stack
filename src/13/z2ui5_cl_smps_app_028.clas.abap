@@ -310,7 +310,7 @@ CLASS z2ui5_cl_smps_app_028 IMPLEMENTATION.
     travel = VALUE #( row = row-row ).
     DATA(problems) = VALUE string_table( ).
 
-    IF matches( val = row-agency_id regex = `^\d{1,6}$` ).
+    IF matches( val = row-agency_id pcre = `^\d{1,6}$` ).
       travel-agency_id = row-agency_id.
     ELSE.
       INSERT |agency '{ row-agency_id }' is not a number of up to 6 digits| INTO TABLE problems.
@@ -318,7 +318,7 @@ CLASS z2ui5_cl_smps_app_028 IMPLEMENTATION.
 
     " an empty customer is passed on on purpose - the validation
     " validateCustomer of the business object answers it
-    IF row-customer_id IS INITIAL OR matches( val = row-customer_id regex = `^\d{1,6}$` ).
+    IF row-customer_id IS INITIAL OR matches( val = row-customer_id pcre = `^\d{1,6}$` ).
       travel-customer_id = row-customer_id.
     ELSE.
       INSERT |customer '{ row-customer_id }' is not a number of up to 6 digits| INTO TABLE problems.
@@ -357,10 +357,10 @@ CLASS z2ui5_cl_smps_app_028 IMPLEMENTATION.
   METHOD date_convert.
 
     " the string value of a number cell may come with a fraction, 45658.0
-    IF matches( val = val regex = `^\d{1,5}(\.0+)?$` ).
+    IF matches( val = val pcre = `^\d{1,5}(\.0+)?$` ).
       " a date cell: Excel stores the days since 1899-12-30
       result = CONV d( '18991230' ) + CONV i( val ).
-    ELSEIF matches( val = val regex = `^\d{4}-\d{2}-\d{2}$` ).
+    ELSEIF matches( val = val pcre = `^\d{4}-\d{2}-\d{2}$` ).
       result = replace( val = val sub = `-` with = `` occ = 0 ).
     ELSE.
       RETURN.
