@@ -236,7 +236,7 @@ CLASS z2ui5_cl_smps_app_031 IMPLEMENTATION.
     " before each one
     FIELD-SYMBOLS <total> TYPE ty_s_total.
 
-    IF NOT matches( val = s_selection-agency_id && s_selection-customer_id regex = `^\d*$` ).
+    IF NOT matches( val = s_selection-agency_id && s_selection-customer_id pcre = `^\d*$` ).
       client->message_box_display( text = `Agency and customer are numbers - leave a field empty to select all` type = `error` ).
       RETURN.
     ENDIF.
