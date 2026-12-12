@@ -54,6 +54,7 @@
       "src/11/": "RAP File Upload: CDS entities and behavior definitions - abaplint renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
       "src/12/": "RAP Actions & Permissions: CDS entities and behavior definitions - abaplint renames no DDLS/BDEF (abap2UI5 backlog item abaplint-rename-cds-rap), nor the EML that names them",
       "src/13/": "Excel & E-Mail: creates travels in the RAP business object of src/03 with EML, so it goes where src/03 goes (abaplint-rename-cds-rap)"
-    }
+    },
+    "renameLint": ".github/abaplint/abap_702.jsonc"
   }
 }

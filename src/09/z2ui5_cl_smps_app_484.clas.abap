@@ -32,7 +32,7 @@ CLASS z2ui5_cl_smps_app_484 IMPLEMENTATION.
     product  = client->get_start_param( `PRODUCT` ).
     quantity = client->get_start_param( `QUANTITY` ).
 
-    IF client->check_on_navigated( ).
+    IF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
     ENDIF.
 
@@ -41,19 +41,24 @@ CLASS z2ui5_cl_smps_app_484 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp2 TYPE xsdboolean.
+    DATA temp1 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
-    DATA(page) = view->ele( `Shell`
+    temp2 = boolc( client->get( )-check_launchpad_active = abap_false ).
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Launchpad - Cross-App Navigation (Receiver)`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
             )->a( n = `navButtonPress` v = client->_event_nav_app_leave( )
-            )->a( n = `showHeader`     b = xsdbool( client->get( )-check_launchpad_active = abap_false ) ).
+            )->a( n = `showHeader`     b = temp2 ).
 
     page->tag( `MessageStrip`
         )->a( n = `text`     v = `RECEIVER side of launchpad cross-app navigation: started via the sender ` &&
@@ -66,6 +71,8 @@ CLASS z2ui5_cl_smps_app_484 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
+    CLEAR temp1.
+    INSERT `{ semanticObject: "Z2UI5_CL_LP_SAMPLE_03",  action: "display" }` INTO TABLE temp1.
     page->ele( n = `SimpleForm` ns = `form`
         )->a( n = `title`    v = `Cross-App Navigation - Receiver`
         )->a( n = `editable` b = abap_true
@@ -92,7 +99,7 @@ CLASS z2ui5_cl_smps_app_484 IMPLEMENTATION.
             )->tag( `Button`
                 )->a( n = `press`   v = client->follow_up_action(
                     val   = client->cs_event-cross_app_nav_to_ext
-                    t_arg = VALUE #( ( `{ semanticObject: "Z2UI5_CL_LP_SAMPLE_03",  action: "display" }` ) ) )
+                    t_arg = temp1 )
                 )->a( n = `text`    v = `navigate to the sender app`
                 )->a( n = `visible` b = check_launchpad_active ).
 
