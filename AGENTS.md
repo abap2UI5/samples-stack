@@ -36,9 +36,11 @@ Two consequences worth stating:
   ecosystem shares; workflows `check-rename` and `build-rename`) renames
   every `z2ui5_` object and abap2UI5 along with it. `package.json`
   `config.renameSkip` leaves out what it cannot do yet, each with its reason,
-  printed on every run: the CDS/RAP packages (`abaplint-rename-cds-rap`),
-  APC/AMC and MIME (`abaplint-rename-connectivity-mime-objects`) and `src/13`
-  that builds on `src/03`. The overview app writes every class name without
+  printed on every run: the RAP packages, whose tables have 16 characters
+  and leave no room for a renamed name (abaplint renames their CDS,
+  behavior and service objects since 2.120.141), `src/13` that builds on
+  `src/03`, and APC/AMC (its SUSH, and a base class the lint does not know).
+  MIME (`src/08`) is renamed since 2026-12-14. The overview app writes every class name without
   its `z2ui5_` prefix and puts the installation's in front at runtime
   (`own_prefix( )`) - the rename rewrites references, never a literal. The
   same idiom elsewhere: the lock samples of `src/06` read their table's name
