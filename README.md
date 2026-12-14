@@ -345,8 +345,9 @@ workflow nor the checks have to be touched.
 that have no 7.02 form, which `.github/abaplint/abap_702.jsonc` names (RAP and
 EML, APC/AMC, the ABAP Cloud and AI SDK transports of `src/10`).
 `check-rename` is the namespace rename (`npm run rename`, `build-rename` pushes
-`rename_<name>`) - without the packages that cannot be renamed yet (the RAP
-packages, whose tables are too long for a renamed name, and APC/AMC), which
+`rename_<name>`) - without the packages that cannot be renamed yet (RAP,
+APC/AMC and MIME: the shared `rename.mjs` does not hand their object types to
+abaplint yet, and the RAP tables are too long for a renamed name), which
 `package.json` `config.renameSkip` names. There is no
 `abap-cloud` counterpart either — several packages here are
 on-premise by design (`src/06` `ENQUEUE`, `src/07` APC/AMC), so a cloud syntax check

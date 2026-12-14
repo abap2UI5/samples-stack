@@ -11,8 +11,8 @@ name: build-rename
 # Every reference to abap2UI5 is renamed with the same name, so the branch
 # runs on an abap2UI5 renamed by its own build-rename workflow: rename
 # abap2UI5, the sample repositories and every addon of the installation with
-# the same name. The packages that cannot be renamed yet (RAP, whose table
-# names are too long for a renamed name, and APC/AMC) are not on the branch -
+# the same name. The packages that cannot be renamed yet (RAP, APC/AMC and
+# MIME) are not on the branch -
 # package.json config.renameSkip names them and says why. The work is
 # scripts/rename.mjs, the same file `npm run rename` runs in CI with the
 # longest name allowed.
