@@ -39,8 +39,8 @@ Two consequences worth stating:
   printed on every run: the RAP packages, `src/13` that builds on `src/03`,
   APC/AMC and MIME. abaplint renames CDS, behavior, service, APC/AMC and
   MIME objects since 2.120.141, but the shared `rename.mjs` does not hand
-  those types to it yet (its `TYPES`); the RAP tables have 16 characters and
-  leave no room for a renamed name either, and the SUSH of APC/AMC no rename
+  those types to it yet (its `TYPES`); the RAP tables have 16 characters,
+  leave no room for a renamed name and keep their names, and the SUSH of APC/AMC no rename
   can name. The overview app writes every class name without
   its `z2ui5_` prefix and puts the installation's in front at runtime
   (`own_prefix( )`) - the rename rewrites references, never a literal. The
@@ -81,7 +81,9 @@ and the rename left them out; since 2026-11-26 they are `Z2UI5_T_SLK` and
 `Z2UI5_T_SAI` (breaking - the README says what an installation does with the
 old tables) and the rename takes both packages. The RAP tables
 (`Z2UI5_T_SMPS_TRV`, ...) are in packages the rename leaves out for other
-reasons; shorten them the same way once abaplint renames CDS.
+reasons, and they keep their names (decided 2026-12-14): shortening them
+would break the data of every installation, so the RAP packages stay out of
+the rename even once the shared `rename.mjs` hands CDS to abaplint.
 
 ### Sample numbers are per repository — the prefix is what qualifies them
 
