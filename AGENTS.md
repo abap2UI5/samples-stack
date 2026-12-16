@@ -37,11 +37,11 @@ Two consequences worth stating:
   every `z2ui5_` object and abap2UI5 along with it. `package.json`
   `config.renameSkip` leaves out what it cannot do yet, each with its reason,
   printed on every run: the RAP packages, `src/13` that builds on `src/03`,
-  APC/AMC and MIME. abaplint renames CDS, behavior, service, APC/AMC and
-  MIME objects since 2.120.141, but the shared `rename.mjs` does not hand
-  those types to it yet (its `TYPES`); the RAP tables have 16 characters,
-  leave no room for a renamed name and keep their names, and the SUSH of APC/AMC no rename
-  can name. The overview app writes every class name without
+  and APC/AMC. The shared `rename.mjs` hands abaplint CDS, behavior,
+  service, APC/AMC and MIME objects (its `TYPES`), so MIME (`src/08`) is
+  renamed; the RAP tables have 16 characters, leave no room for a renamed
+  name and keep their names, and APC/AMC's handler inherits from a class the
+  lint dependency does not know, besides a SUSH no rename can name. The overview app writes every class name without
   its `z2ui5_` prefix and puts the installation's in front at runtime
   (`own_prefix( )`) - the rename rewrites references, never a literal. The
   same idiom elsewhere: the lock samples of `src/06` read their table's name
@@ -83,7 +83,7 @@ old tables) and the rename takes both packages. The RAP tables
 (`Z2UI5_T_SMPS_TRV`, ...) are in packages the rename leaves out for other
 reasons, and they keep their names (decided 2026-12-14): shortening them
 would break the data of every installation, so the RAP packages stay out of
-the rename even once the shared `rename.mjs` hands CDS to abaplint.
+the rename although the shared `rename.mjs` hands CDS to abaplint.
 
 ### Sample numbers are per repository — the prefix is what qualifies them
 
