@@ -37,9 +37,10 @@ Two consequences worth stating:
   every `z2ui5_` object and abap2UI5 along with it. `package.json`
   `config.renameSkip` leaves out what it cannot do yet, each with its reason,
   printed on every run: the RAP packages, `src/13` that builds on `src/03`,
-  and APC/AMC. The shared `rename.mjs` hands abaplint CDS, behavior,
-  service, APC/AMC and MIME objects (its `TYPES`), so MIME (`src/08`) is
-  renamed; the RAP tables have 16 characters, leave no room for a renamed
+  APC/AMC and MIME. The shared `rename.mjs` hands abaplint CDS, behavior,
+  service, APC/AMC and MIME objects (its `TYPES`), but abaplint renames a
+  MIME object into a customer name only, not into a namespace, so `src/08`
+  stays out; the RAP tables have 16 characters, leave no room for a renamed
   name and keep their names, and APC/AMC's handler inherits from a class the
   lint dependency does not know, besides a SUSH no rename can name. The overview app writes every class name without
   its `z2ui5_` prefix and puts the installation's in front at runtime
