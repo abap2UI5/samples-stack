@@ -347,9 +347,9 @@ EML, APC/AMC, the ABAP Cloud and AI SDK transports of `src/10`).
 `check-rename` is the namespace rename (`npm run rename`, `build-rename` pushes
 `rename_<name>`) - without the packages that are not renamed (RAP, whose
 tables are too long for a renamed name and keep their names, and APC/AMC,
-whose handler's base class the lint dependency does not know), which
-`package.json` `config.renameSkip` names. MIME (`src/08`) is renamed with the
-rest. There is no
+whose handler's base class the lint dependency does not know, and MIME,
+whose objects abaplint does not rename into a namespace), which
+`package.json` `config.renameSkip` names. There is no
 `abap-cloud` counterpart either — several packages here are
 on-premise by design (`src/06` `ENQUEUE`, `src/07` APC/AMC), so a cloud syntax check
 over the whole tree would report expected errors rather than useful ones.
