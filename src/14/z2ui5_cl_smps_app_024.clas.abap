@@ -113,7 +113,7 @@ CLASS z2ui5_cl_smps_app_024 IMPLEMENTATION.
             )->a( n = `navButtonPress` v = client->_event_nav_app_leave( ) ).
 
     page->tag( `MessageStrip`
-        )->a( n = `text`     v = `Type one Adobe Form name per line. Download PDF renders the first one, Download ZIP all of ` &&
+        )->a( n = `text`     v = `Type one Adobe Form name per line. Download PDF gets the first one that renders, Download ZIP all of ` &&
                                  `them into one ZIP file. Needs Adobe Document Services configured for this system, and ` &&
                                  `forms whose interface needs no parameters of its own.`
         )->a( n = `type`     v = `Information`
@@ -180,6 +180,11 @@ CLASS z2ui5_cl_smps_app_024 IMPLEMENTATION.
     DATA(t_pdf) = forms_render( ).
 
     IF t_pdf IS INITIAL.
+      " no row in the result table either: nothing was typed, so there is
+      " no failed form to look at - say what is missing instead of nothing
+      IF t_results IS INITIAL.
+        client->message_box_display( text = `Type at least one form name first` type = `error` ).
+      ENDIF.
       RETURN.
     ENDIF.
 

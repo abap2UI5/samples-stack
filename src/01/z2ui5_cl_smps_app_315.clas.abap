@@ -74,7 +74,7 @@ CLASS z2ui5_cl_smps_app_315 IMPLEMENTATION.
       tab->ele( `headerToolbar`
           )->ele( `Toolbar`
               )->tag( `Title`
-                  )->a( n = `text` v = `table with odata model FLIGHT` ).
+                  )->a( n = `text` v = `table with OData model FLIGHT` ).
 
       tab->ele( `columns`
           )->ele( `Column`

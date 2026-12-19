@@ -142,6 +142,12 @@ CLASS z2ui5_cl_smps_app_001 IMPLEMENTATION.
 
   METHOD data_read.
 
+    IF travel_id IS INITIAL.
+      s_travel = VALUE #( ).
+      client->message_box_display( text = `Enter a travel ID first` type = `error` ).
+      RETURN.
+    ENDIF.
+
     READ ENTITIES OF z2ui5_r_smps_trv
       ENTITY travel
         ALL FIELDS WITH VALUE #( ( travelid = travel_id ) )
