@@ -197,7 +197,11 @@ CLASS z2ui5_cl_smps_app_025 IMPLEMENTATION.
         INSERT VALUE #( ) INTO TABLE t_params.
 
       WHEN `REMOVE`.
-        DELETE t_params INDEX lines( t_params ).
+        " DELETE ... INDEX 0 is a runtime error - the button stays pressable
+        " on an empty list
+        IF t_params IS NOT INITIAL.
+          DELETE t_params INDEX lines( t_params ).
+        ENDIF.
 
     ENDCASE.
 
