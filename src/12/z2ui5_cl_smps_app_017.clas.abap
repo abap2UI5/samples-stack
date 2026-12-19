@@ -277,8 +277,7 @@ CLASS z2ui5_cl_smps_app_017 IMPLEMENTATION.
     MODIFY ENTITIES OF z2ui5_r_smps_req
       ENTITY request
         EXECUTE approve FROM VALUE #( ( requestuuid = request_uuid ) )
-      FAILED DATA(s_failed)
-      REPORTED DATA(s_reported).
+      FAILED DATA(s_failed).
 
     IF s_failed-request IS NOT INITIAL.
       ROLLBACK ENTITIES.
@@ -289,7 +288,6 @@ CLASS z2ui5_cl_smps_app_017 IMPLEMENTATION.
     IF data_save( ).
       client->message_toast_display( `Request approved` ).
     ENDIF.
-    client->message_box_display( text = s_reported-request type = `error` ).
 
   ENDMETHOD.
 
@@ -304,8 +302,7 @@ CLASS z2ui5_cl_smps_app_017 IMPLEMENTATION.
       ENTITY request
         EXECUTE reject FROM VALUE #( ( requestuuid = request_uuid
                                        %param      = VALUE #( reason = 'Rejected in the feature control sample' ) ) )
-      FAILED DATA(s_failed)
-      REPORTED DATA(s_reported).
+      FAILED DATA(s_failed).
 
     IF s_failed-request IS NOT INITIAL.
       ROLLBACK ENTITIES.
@@ -316,7 +313,6 @@ CLASS z2ui5_cl_smps_app_017 IMPLEMENTATION.
     IF data_save( ).
       client->message_toast_display( `Request rejected` ).
     ENDIF.
-    client->message_box_display( text = s_reported-request type = `error` ).
 
   ENDMETHOD.
 
