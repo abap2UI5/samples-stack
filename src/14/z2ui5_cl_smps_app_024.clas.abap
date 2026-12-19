@@ -113,7 +113,7 @@ CLASS z2ui5_cl_smps_app_024 IMPLEMENTATION.
             )->a( n = `navButtonPress` v = client->_event_nav_app_leave( ) ).
 
     page->tag( `MessageStrip`
-        )->a( n = `text`     v = `Type one Adobe Form name per line. Download PDF renders the first one, Download ZIP all of ` &&
+        )->a( n = `text`     v = `Type one Adobe Form name per line. Download PDF gets the first one that renders, Download ZIP all of ` &&
                                  `them into one ZIP file. Needs Adobe Document Services configured for this system, and ` &&
                                  `forms whose interface needs no parameters of its own.`
         )->a( n = `type`     v = `Information`
