@@ -180,6 +180,11 @@ CLASS z2ui5_cl_smps_app_024 IMPLEMENTATION.
     DATA(t_pdf) = forms_render( ).
 
     IF t_pdf IS INITIAL.
+      " no row in the result table either: nothing was typed, so there is
+      " no failed form to look at - say what is missing instead of nothing
+      IF t_results IS INITIAL.
+        client->message_box_display( text = `Type at least one form name first` type = `error` ).
+      ENDIF.
       RETURN.
     ENDIF.
 
