@@ -1,6 +1,6 @@
 # 12 — RAP Actions & Permissions
 
-*[← all packages](../../README.md)*
+*[← all packages](https://github.com/abap2UI5/samples-stack/blob/main/README.md)*
 
 A business object does more than create, update and delete. It decides what is
 allowed right now, offers actions that need input, proposes values for a new
@@ -92,6 +92,6 @@ checked like every other one.
 
 ## Where to go next
 
-- [`03` RAP](../03/README.md) — the basic EML statements, one per sample.
-- [`11` RAP File Upload](../11/README.md) — a deep action parameter that carries
+- [`03` RAP](https://github.com/abap2UI5/samples-stack/blob/main/src/03/README.md) — the basic EML statements, one per sample.
+- [`11` RAP File Upload](https://github.com/abap2UI5/samples-stack/blob/main/src/11/README.md) — a deep action parameter that carries
   a file.
