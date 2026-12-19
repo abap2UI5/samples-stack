@@ -54,6 +54,7 @@
       "src/11/": "RAP File Upload: the file table Z2UI5_T_SMPS_FIL and the business object on it - its tables have 16 characters, so a renamed name does not fit (at most 16), and they keep their names (maintainer, 2026-12-14: shortening a table is breaking)",
       "src/12/": "RAP Actions & Permissions: the table Z2UI5_T_SMPS_REQ and the business object on it - its tables have 16 characters, so a renamed name does not fit (at most 16), and they keep their names (maintainer, 2026-12-14: shortening a table is breaking)",
       "src/13/": "Excel & E-Mail: creates travels in the RAP business object of src/03 with EML, so it goes where src/03 goes (abaplint-rename-cds-rap)"
-    }
+    },
+    "renameLint": ".github/abaplint/abap_702.jsonc"
   }
 }
