@@ -8,12 +8,12 @@ CLASS /z2ui5/cl_smps_app_490 DEFINITION PUBLIC.
     DATA text TYPE string VALUE `Open the first lock view`.
     DATA varkey TYPE char120.
 
+  PROTECTED SECTION.
+    DATA view_id TYPE i.
+
     METHODS initialize_view2
       IMPORTING
         client TYPE REF TO /z2ui5/if_client.
-
-  PROTECTED SECTION.
-    DATA view_id TYPE i.
 
     "! ENQUEUE_E_TABLE (abap_true) or DEQUEUE_E_TABLE (abap_false) on this
     "! view's VARKEY in the lock table (table_name)

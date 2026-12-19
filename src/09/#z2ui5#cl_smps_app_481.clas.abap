@@ -32,13 +32,20 @@ CLASS /z2ui5/cl_smps_app_481 IMPLEMENTATION.
       view_display( ).
     ELSEIF client->check_on_event( `READ_PARAMS` ) IS NOT INITIAL.
 
-      text = `Start Parameter: `.
+      text = ``.
       " abap2ui5lint-disable-next-line start-param-by-hand -- lists every parameter the tile passed, so it reads the whole table; get_start_param( ) answers one name (z2ui5_cl_smps_app_484)
       t_params = client->get( )-t_comp_params.
       LOOP AT t_params INTO s_param.
-        text = |{ text } / { s_param-n } = { s_param-v }|.
+        IF text IS NOT INITIAL.
+          text = text && ` / `.
+        ENDIF.
+        text = |{ text }{ s_param-n } = { s_param-v }|.
       ENDLOOP.
-      client->message_box_display( text ).
+      IF text IS INITIAL.
+        client->message_box_display( `The tile passed no startup parameters` ).
+      ELSE.
+        client->message_box_display( |Startup parameters: { text }| ).
+      ENDIF.
 
     ENDIF.
 

@@ -52,7 +52,7 @@ CLASS /z2ui5/cl_smps_app_484 IMPLEMENTATION.
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
-    temp2 = boolc( client->get( )-check_launchpad_active = abap_false ).
+    temp2 = boolc( check_launchpad_active = abap_false ).
     page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Launchpad - Cross-App Navigation (Receiver)`
