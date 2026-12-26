@@ -286,10 +286,10 @@ CLASS /z2ui5/cl_smps_app_013 IMPLEMENTATION.
     DATA(sm59) = /z2ui5/cl_smps_llm_factory=>class_name( /z2ui5/cl_smps_llm_factory=>cs_class-sm59 ).
     DATA(cloud) = /z2ui5/cl_smps_llm_factory=>class_name( /z2ui5/cl_smps_llm_factory=>cs_class-cloud ).
     DATA(islm) = /z2ui5/cl_smps_llm_factory=>class_name( /z2ui5/cl_smps_llm_factory=>cs_class-islm ).
-    transport_text = SWITCH #( transport
-        WHEN sm59
+    transport_text = COND #(
+        WHEN transport = sm59
         THEN |This system calls out with { transport }: Destination is an SM59 destination of type G.|
-        WHEN cloud
+        WHEN transport = cloud
         THEN |This system calls out with { transport }: Destination is a destination of the BTP | &&
              |destination service (communication arrangement SAP_COM_0276).|
         ELSE |No HTTP transport is active on this system - only the ABAP AI SDK (ISLM) can work here.| ).
