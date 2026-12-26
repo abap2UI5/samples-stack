@@ -320,14 +320,14 @@ CLASS /z2ui5/cl_smps_app_013 IMPLEMENTATION.
     sm59 = /z2ui5/cl_smps_llm_factory=>class_name( /z2ui5/cl_smps_llm_factory=>cs_class-sm59 ).
     cloud = /z2ui5/cl_smps_llm_factory=>class_name( /z2ui5/cl_smps_llm_factory=>cs_class-cloud ).
     islm = /z2ui5/cl_smps_llm_factory=>class_name( /z2ui5/cl_smps_llm_factory=>cs_class-islm ).
-    CASE transport.
-      WHEN sm59.
-        temp6 = |This system calls out with { transport }: Destination is an SM59 destination of type G.|.
-      WHEN cloud.
-        temp6 = |This system calls out with { transport }: Destination is a destination of the BTP | && |destination service (communication arrangement SAP_COM_0276).|.
-      WHEN OTHERS.
-        temp6 = |No HTTP transport is active on this system - only the ABAP AI SDK (ISLM) can work here.|.
-    ENDCASE.
+    IF transport = sm59.
+      temp6 = |This system calls out with { transport }: Destination is an SM59 destination of type G.|.
+    ELSEIF transport = cloud.
+      temp6 = |This system calls out with { transport }: Destination is a destination of the BTP | &&
+|destination service (communication arrangement SAP_COM_0276).|.
+    ELSE.
+      temp6 = |No HTTP transport is active on this system - only the ABAP AI SDK (ISLM) can work here.|.
+    ENDIF.
     transport_text = temp6.
 
     IF /z2ui5/cl_smps_llm_factory=>class_check( islm ) = abap_true.
