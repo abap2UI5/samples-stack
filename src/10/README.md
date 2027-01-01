@@ -58,7 +58,11 @@ Then start `?app_start=z2ui5_cl_smps_app_013` and fill in:
   (OpenAI-compatible). See below before you type one.
 
 **Test Connection** sends one message with what the form says, saved or not, and
-shows the answer or the provider's error message.
+shows the answer or the provider's error message. The stored key goes only where
+it was saved for: with another provider, destination or request path in the form,
+the test and the save ask for the key again - otherwise a test would deliver the
+stored key to whatever destination somebody names. A key you typed is used for
+that one request and then forgotten, so type it again before you save.
 
 ### Where the key lives
 
