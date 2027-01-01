@@ -227,9 +227,15 @@ CLASS z2ui5_cl_smps_app_014 IMPLEMENTATION.
 
     busy = abap_false.
 
-    " the newest max_history messages, still oldest first
+    " the newest max_history messages, still oldest first - and starting
+    " with a question: questions and answers alternate, so a window cut by
+    " count alone opens with an answer from the 11th question on, and a
+    " conversation that starts with the assistant is refused by Anthropic
     DATA(first) = nmax( val1 = 1 val2 = lines( t_history ) - max_history + 1 ).
     LOOP AT t_history INTO DATA(message) FROM first.
+      IF t_send IS INITIAL AND message-role <> z2ui5_if_smps_llm=>cs_role-user.
+        CONTINUE.
+      ENDIF.
       INSERT message INTO TABLE t_send.
     ENDLOOP.
 
