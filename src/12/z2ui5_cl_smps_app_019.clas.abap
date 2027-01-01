@@ -14,12 +14,15 @@
 "!       ENTITY request
 "!         UPDATE FIELDS ( quantity ) WITH VALUE #( ( requestuuid = ... quantity = ... ) )
 "!         EXECUTE checkrequest FROM VALUE #( ( requestuuid = ... ) )
+"!       FAILED DATA(s_failed)
 "!       REPORTED DATA(s_reported).
 "!
 "!     ROLLBACK ENTITIES.
 "!
 "! The messages of the validation come back in REPORTED, with %element naming
-"! the field - the app puts them on the input as its value state. The
+"! the field - the app puts them on the input as its value state. FAILED
+"! without such a message means the update itself was refused - the request
+"! was decided or deleted in another session - and is no "accepted". The
 "! ROLLBACK discards the change again: the check saves nothing, Save does.
 CLASS z2ui5_cl_smps_app_019 DEFINITION PUBLIC.
 
@@ -195,6 +198,7 @@ CLASS z2ui5_cl_smps_app_019 IMPLEMENTATION.
                         quantity    = quantity ) )
         EXECUTE checkrequest
         FROM VALUE #( ( requestuuid = CONV #( request_uuid ) ) )
+      FAILED DATA(s_failed)
       REPORTED DATA(s_reported).
 
     " nothing is saved - the check only asks. Without the ROLLBACK the change
@@ -209,6 +213,12 @@ CLASS z2ui5_cl_smps_app_019 IMPLEMENTATION.
     IF s_message-%msg IS BOUND.
       value_state      = `Error`.
       value_state_text = s_message-%msg->if_message~get_text( ).
+    ELSEIF s_failed-request IS NOT INITIAL.
+      " no message on the quantity, and still refused: the feature control
+      " does not let this request be changed any more (approved or rejected
+      " in another session), or it is gone. Silence is not an acceptance.
+      value_state      = `Error`.
+      value_state_text = `The business object refused the change - the request was decided or deleted in the meantime`.
     ELSE.
       value_state      = `Success`.
       value_state_text = `The business object accepts this quantity`.
