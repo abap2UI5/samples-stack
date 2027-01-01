@@ -162,21 +162,22 @@ is the higher of two floors:
   the package carries one small transport class per stack, each activating on
   its own stack only, and the samples pick whichever is there at runtime.
 
-The repository **as a whole** therefore asks for 2025, because `11` and `12` do,
-and for an on-premise system on top, because `06`, `07`, `08` and `14` do. A
-single package can ask for much less — which is why every package has a branch of
-its own, and why that branch is what most systems should pull.
+The repository **as a whole** therefore fits no single floor: `11` and `12` ask
+for 2025, `06`, `07`, `08` and `14` for an on-premise system, and `10` carries
+one transport class per stack. A single package can ask for much less — which is
+why every package has a branch of its own, and why that branch is what most
+systems should pull.
 
 ## Setup
 
 1. Install [abap2UI5](https://github.com/abap2UI5/abap2UI5).
 2. Pull this repository with [abapGit](https://abapgit.org) — `main` for all fourteen
    packages, or the branch of the single package you came for (see
-   [One package at a time](#one-package-at-a-time)). `main` as a whole activates
-   cleanly only on ABAP Platform >= 2025 on-premise; everywhere else the packages
-   your system cannot run report activation errors and the rest works — the
-   branch of one package avoids that. On 7.02 pull the branch `702`, the packages
-   that have a 7.02 form.
+   [One package at a time](#one-package-at-a-time)). On `main` the packages your
+   system cannot run report activation errors and the rest works — on anything
+   below ABAP Platform 2025 that is at least `11` and `12`, and the branch of one
+   package avoids it. On 7.02 pull the branch `702`, the packages that have a
+   7.02 form.
 3. Set up whatever the package you picked builds on — its README says so in one
    short section.
 4. Start an app with `?app_start=<class name>`.
