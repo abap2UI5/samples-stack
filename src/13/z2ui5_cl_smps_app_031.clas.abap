@@ -17,8 +17,10 @@
 "!         AND BeginDate  IN @t_begin
 "!       INTO TABLE @DATA(t_result).
 "!
-"! The export writes what the report shows, not a second SELECT, so the file
-"! and the screen cannot disagree. Reads the travels of package 03.
+"! The export writes the rows the report shows, not a second SELECT, so the
+"! file and the screen cannot disagree about which travels there are. It has
+"! one column less: the helper writes six, and the agency is the one left
+"! out. Reads the travels of package 03.
 CLASS z2ui5_cl_smps_app_031 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -310,9 +312,10 @@ CLASS z2ui5_cl_smps_app_031 IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " the rows on the screen, not a second SELECT - the file shows exactly
-    " what the user looked at. Six columns, A to F, as z2ui5_cl_smps_xlsx
-    " writes them
+    " the rows on the screen, not a second SELECT - the file holds the very
+    " travels the user looked at. Six columns, A to F, are what
+    " z2ui5_cl_smps_xlsx writes; the screen has seven, and the agency is the
+    " one that stays out
     DATA(t_cells) = VALUE z2ui5_cl_smps_xlsx=>ty_t_row(
         ( a = `Travel` b = `Customer` c = `Begin Date` d = `End Date` e = `Total Price` f = `Status` ) ).
     LOOP AT t_travels INTO DATA(travel).
