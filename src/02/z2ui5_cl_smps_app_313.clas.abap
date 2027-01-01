@@ -64,7 +64,7 @@ CLASS z2ui5_cl_smps_app_313 IMPLEMENTATION.
           )->a( n = `useVariantManagement`    b = abap_true
           )->a( n = `useExportToExcel`        b = abap_true
           )->a( n = `useTablePersonalisation` b = abap_true
-          )->a( n = `header`                  v = `Test`
+          )->a( n = `header`                  v = `Product Types`
           )->a( n = `showRowCount`            b = abap_true
           )->a( n = `enableExport`            b = abap_false
           )->a( n = `enableAutoBinding`       b = abap_false ).

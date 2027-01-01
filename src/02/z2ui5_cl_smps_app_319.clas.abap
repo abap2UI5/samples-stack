@@ -261,12 +261,19 @@ CLASS z2ui5_cl_smps_app_319 IMPLEMENTATION.
         sign = COND #( WHEN sign = `I` THEN `E` ELSE `I` ).
       ENDIF.
 
+      " CP reads *, + and # in the value as pattern characters. What the user
+      " typed is text to look for - "C++" is not "C and any two characters" -
+      " so each of the three gets the escape character # in front
+      DATA(pattern) = replace( val = s-value1 sub = `#` with = `##` occ = 0 ).
+      pattern = replace( val = pattern sub = `*` with = `#*` occ = 0 ).
+      pattern = replace( val = pattern sub = `+` with = `#+` occ = 0 ).
+
       CASE operation.
         WHEN `EQ` OR ``.   option = `EQ`.
         WHEN `NE`.         option = `NE`.
-        WHEN `CONTAINS`.   option = `CP`. low = |*{ s-value1 }*|.
-        WHEN `STARTSWITH`. option = `CP`. low = |{ s-value1 }*|.
-        WHEN `ENDSWITH`.   option = `CP`. low = |*{ s-value1 }|.
+        WHEN `CONTAINS`.   option = `CP`. low = |*{ pattern }*|.
+        WHEN `STARTSWITH`. option = `CP`. low = |{ pattern }*|.
+        WHEN `ENDSWITH`.   option = `CP`. low = |*{ pattern }|.
         WHEN `BT`.         option = `BT`.
         WHEN `NB`.         option = `NB`.
         WHEN `GT`.         option = `GT`.

@@ -42,6 +42,7 @@ CLASS z2ui5_cl_smps_app_314 IMPLEMENTATION.
       DO 10 TIMES.
         ls_row-count = sy-index.
         ls_row-value = `red`.
+        ls_row-info = |row { sy-index }|.
         ls_row-descr = `this is a description`.
         ls_row-checkbox = abap_true.
         ls_row-valuecolor = `Good`.
