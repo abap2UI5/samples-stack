@@ -128,8 +128,8 @@ CLASS z2ui5_cl_smps_app_489 IMPLEMENTATION.
 
     " The connection itself: an invisible control that writes each inbound
     " message into WS_MESSAGE and raises WS_RECEIVED so the app can process
-    " it. Built generically rather than through _z2ui5( )->websocket( ),
-    " because that builder method predates the control's error event.
+    " it. A custom control of abap2UI5, written like any other element: its
+    " name, the z2ui5 namespace and its attributes.
     page->ele( n = `Websocket` ns = `z2ui5`
         )->a( n = `path`        v = `/sap/bc/apc/sap/z2ui5_apc_smp_2`
         )->a( n = `value`       v = client->_bind( ws_message )
@@ -171,7 +171,7 @@ CLASS z2ui5_cl_smps_app_489 IMPLEMENTATION.
     footer->ele( n = `InfoLabel` ns = `tnt`
         )->a( n = `text`        v = client->_bind( connections )
         )->a( n = `colorScheme` v = `7`
-        " abap2ui5lint-disable-next-line member-too-new -- sap.tnt.InfoLabel icon is @since 1.74; this package needs 7.40 SP08 and a UI5 with sap.tnt anyway, and the label without its icon would not show what the sample shows
+        " abap2ui5lint-disable-next-line member-too-new -- sap.tnt.InfoLabel icon is @since 1.74; this package needs 7.50 and a UI5 with sap.tnt anyway, and the label without its icon would not show what the sample shows
         )->a( n = `icon`        v = `sap-icon://connected` ).
 
     " Bound to the control's checkActive, so pressing it opens or

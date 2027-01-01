@@ -105,7 +105,7 @@ CLASS z2ui5_cl_smps_app_023 IMPLEMENTATION.
             )->tag( `Label`
                 )->a( n = `text` v = `Attachment`
             )->tag( `Text`
-                )->a( n = `text` v = `products.xlsx - four products, written with XCO` ).
+                )->a( n = `text` v = `products.xlsx - three products, written with XCO` ).
 
     page->ele( `footer`
         )->ele( `OverflowToolbar`
@@ -128,7 +128,7 @@ CLASS z2ui5_cl_smps_app_023 IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " the attachment - written exactly as z2ui5_cl_smps_app_022 writes it
+    " the attachment - written with the helper z2ui5_cl_smps_app_022 exports with
     DATA(xlsx) = z2ui5_cl_smps_xlsx=>write( VALUE #(
         ( a = `Product` b = `Quantity` c = `Price` d = `Currency` )
         ( a = `Notebook` b = `2` c = `899.00` d = `EUR` )
