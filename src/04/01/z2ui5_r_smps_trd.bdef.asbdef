@@ -28,6 +28,9 @@ etag master LocalLastChangedAt
   field ( mandatory ) AgencyId, CustomerId, BeginDate, EndDate;
 
   determination setInitialValues on modify { create; }
+  // TotalPrice follows BookingFee for as long as the travel lives, not only
+  // at its creation - without this a changed fee leaves the old total behind
+  determination calculateTotalPrice on modify { field BookingFee; }
   // the readable number is only burned once the draft really becomes active
   determination setTravelId      on save   { create; }
 

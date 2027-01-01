@@ -76,7 +76,8 @@ rest of the samples read themselves:
   `%cid` you sent, and why you never pass a key on CREATE.
 - A **determination** (`setInitialValues`) fills `OverallStatus`, `TotalPrice` and
   the currency right after a create. Those fields are readonly for you precisely
-  because the BO owns them.
+  because the BO owns them. A second one (`calculateTotalPrice`) runs whenever
+  `BookingFee` changes, so the total follows a fee that is edited later.
 - Two **validations** (`validateCustomer`, `validateDates`) run **on save**, not at
   the `MODIFY`. A `MODIFY` that answered with an empty `FAILED` can still be refused
   at the `COMMIT` — which is why the samples always evaluate both responses.

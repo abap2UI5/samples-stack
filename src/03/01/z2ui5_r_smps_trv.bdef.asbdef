@@ -31,6 +31,9 @@ early numbering
   field ( mandatory ) AgencyId, CustomerId, BeginDate, EndDate;
 
   determination setInitialValues on modify { create; }
+  // TotalPrice follows BookingFee for as long as the travel lives, not only
+  // at its creation - without this a changed fee leaves the old total behind
+  determination calculateTotalPrice on modify { field BookingFee; }
 
   validation validateCustomer on save { create; field CustomerId; }
   validation validateDates    on save { create; update; field BeginDate, EndDate; }

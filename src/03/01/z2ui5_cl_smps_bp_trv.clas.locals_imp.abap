@@ -11,6 +11,9 @@ CLASS lhc_travel DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS setinitialvalues FOR DETERMINE ON MODIFY
       IMPORTING keys FOR travel~setinitialvalues.
 
+    METHODS calculatetotalprice FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR travel~calculatetotalprice.
+
     METHODS validatecustomer FOR VALIDATE ON SAVE
       IMPORTING keys FOR travel~validatecustomer.
 
@@ -107,6 +110,30 @@ CLASS lhc_travel IMPLEMENTATION.
       REPORTED DATA(update_reported).
 
     reported = CORRESPONDING #( DEEP update_reported ).
+
+  ENDMETHOD.
+
+
+  METHOD calculatetotalprice.
+
+    " runs whenever BookingFee changes. setInitialValues covers the creation
+    " and leaves a travel alone once it has a status, so a later change of
+    " the fee needs its own determination - the total is the fee, here
+    READ ENTITIES OF z2ui5_r_smps_trv IN LOCAL MODE
+      ENTITY travel
+        FIELDS ( bookingfee )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(travels).
+
+    MODIFY ENTITIES OF z2ui5_r_smps_trv IN LOCAL MODE
+      ENTITY travel
+        UPDATE FIELDS ( totalprice )
+        WITH VALUE #( FOR travel IN travels
+                      ( %tky       = travel-%tky
+                        totalprice = travel-bookingfee ) )
+      REPORTED DATA(total_reported).
+
+    reported = CORRESPONDING #( DEEP total_reported ).
 
   ENDMETHOD.
 
