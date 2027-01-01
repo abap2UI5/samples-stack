@@ -99,7 +99,14 @@ CLASS z2ui5_cl_smps_llm_openai IMPLEMENTATION.
     IF response-status <> 200.
       DATA(error) = z2ui5_cl_smps_llm_json=>get_string( json = response-body
                                                         path = VALUE #( ( `error` ) ( `message` ) ) ).
-      z2ui5_cx_smps_llm=>raise( |Chat Completions, HTTP { response-status }: { COND string( WHEN error IS INITIAL THEN response-body ELSE error ) }| ).
+      IF error IS INITIAL.
+        " no error object: a proxy's or a gateway's page, not the provider's
+        " answer. The start of it says what it is - the whole of it does not
+        " belong in the message strip of whoever asked
+        error = substring( val = response-body
+                           len = nmin( val1 = strlen( response-body ) val2 = 300 ) ).
+      ENDIF.
+      z2ui5_cx_smps_llm=>raise( |Chat Completions, HTTP { response-status }: { error }| ).
     ENDIF.
 
     result = z2ui5_cl_smps_llm_json=>get_string( json = response-body
@@ -108,7 +115,12 @@ CLASS z2ui5_cl_smps_llm_openai IMPLEMENTATION.
     IF result IS INITIAL.
       DATA(finish_reason) = z2ui5_cl_smps_llm_json=>get_string( json = response-body
                                                                 path = VALUE #( ( `finish_reason` ) ) ).
-      z2ui5_cx_smps_llm=>raise( |The model returned no text (finish_reason { finish_reason }) - raise Max Tokens in the settings| ).
+      IF finish_reason = `length`.
+        z2ui5_cx_smps_llm=>raise( `The model returned no text: the token limit ran out first - raise Max Tokens in the settings` ).
+      ENDIF.
+      " anything else - a refusal, a content filter - is no matter of the
+      " limit, and the advice above would send the reader the wrong way
+      z2ui5_cx_smps_llm=>raise( |The model returned no text (finish_reason { finish_reason })| ).
     ENDIF.
 
   ENDMETHOD.
