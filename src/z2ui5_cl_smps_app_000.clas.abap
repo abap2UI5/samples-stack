@@ -871,8 +871,12 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
 
     DATA obj TYPE REF TO object ##NEEDED.
 
+    " a dynamic class name has to be in upper case, and own_prefix( ) is
+    " lower case - the demo data classes arrive here as z2ui5_CL_SMPS_DATA_TRV
+    DATA(name) = to_upper( val ).
+
     TRY.
-        CREATE OBJECT obj TYPE (val).
+        CREATE OBJECT obj TYPE (name).
         result = abap_true.
       CATCH cx_root ##CATCH_ALL.
         " absent, inactive, or not activatable on this release - for a sample
@@ -923,8 +927,11 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
 
   METHOD data_reset.
 
+    " upper case, for the reason class_check_installed( ) gives
+    DATA(name) = to_upper( classname ).
+
     TRY.
-        CALL METHOD (classname)=>('DATA_RESET')
+        CALL METHOD (name)=>('DATA_RESET')
           RECEIVING
             result = result.
       CATCH cx_root ##CATCH_ALL.
