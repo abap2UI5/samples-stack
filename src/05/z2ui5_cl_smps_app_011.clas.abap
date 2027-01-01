@@ -1,5 +1,29 @@
 " @keywords rap business events ticket raise publish
 " @summary every create and update raises an entity event
+"! <p class="shorttext synchronized">Business Events - Ticket App</p>
+"! The trigger half of the package. Creating a ticket and changing its status
+"! are ordinary EML calls - nothing in this app knows about events:
+"!
+"!     MODIFY ENTITIES OF z2ui5_r_smps_tck
+"!       ENTITY Ticket
+"!         CREATE FIELDS ( title priority status )
+"!         WITH VALUE #( ( %cid = `CID_TICKET` title = ... ) )
+"!       FAILED DATA(failed)
+"!       REPORTED DATA(reported).
+"!
+"!     COMMIT ENTITIES RESPONSE OF z2ui5_r_smps_tck
+"!       FAILED DATA(commit_failed)
+"!       REPORTED DATA(commit_reported).
+"!
+"! The business object raises the events itself, in its additional save
+"! (RAISE ENTITY EVENT in z2ui5_cl_smps_bp_tck): TicketCreated for a create,
+"! StatusChanged with a payload for every update. They leave with the COMMIT
+"! and are consumed asynchronously by z2ui5_cl_smps_evt_tck, which writes the
+"! log that z2ui5_cl_smps_app_012 shows - so a row appears there a moment
+"! after the save here, not with it.
+"!
+"! What it needs: a release that carries RAP business events and their local
+"! handler - the README of this package says which.
 CLASS z2ui5_cl_smps_app_011 DEFINITION PUBLIC CREATE PUBLIC.
 
   PUBLIC SECTION.

@@ -1,5 +1,16 @@
 " @keywords rap business events log consumer subscribe
 " @summary what the handler wrote, newest first
+"! <p class="shorttext synchronized">Business Events - Event Log App</p>
+"! The consumer half of the package, as far as a UI sees it: this app only
+"! reads the log table, the newest 100 entries first. The rows are written by
+"! z2ui5_cl_smps_evt_tck, a class declared FOR EVENTS OF z2ui5_r_smps_tck -
+"! the runtime calls its local handler (cl_abap_behavior_event_handler) for
+"! every event the business object raised, asynchronously and after the
+"! COMMIT of whoever changed the ticket. Neither z2ui5_cl_smps_app_011 nor
+"! this app knows the handler: press Refresh a moment after a change there.
+"!
+"! What it needs: a release that carries RAP business events and their local
+"! handler - the README of this package says which.
 CLASS z2ui5_cl_smps_app_012 DEFINITION PUBLIC CREATE PUBLIC.
 
   PUBLIC SECTION.
