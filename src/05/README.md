@@ -13,15 +13,17 @@ the second shows what arrived. RAP does the wiring in between.
 
 ## What you need
 
-**Release:** Cloud + Standard ≥ 7.56 (2021) — the highest floor in this
-repository, and the only package whose limit is not EML.
+**Release:** Cloud + Standard ≥ 7.58 (2023) — the release that carries the local
+event handler this package logs its events with.
 
 **Branch:** [`05-business-events`](https://github.com/abap2UI5/samples-stack/tree/05-business-events)
 — this package alone, without the other thirteen on your system.
 
-ABAP Platform >= 1909 or a BTP ABAP Environment covers the EML part — but this
-package also needs a release that already carries **RAP business events**. They are
-a younger RAP feature than EML itself: if `RAISE ENTITY EVENT` does not activate on
+ABAP Platform >= 2023 or a BTP ABAP Environment. EML is far older — but this
+package needs a release that already carries **RAP business events** (`event` in
+the behavior definition, from 7.57 on) and the class that consumes them locally
+(`FOR EVENTS OF`, `cl_abap_behavior_event_handler`, from 7.58 on). They are
+younger RAP features than EML itself: if `RAISE ENTITY EVENT` does not activate on
 your system, this package is simply out of reach for now, and nothing else in this
 repository is affected.
 

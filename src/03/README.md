@@ -21,12 +21,14 @@ The draft enabled half lives next door in [`04` RAP with Draft](../04/README.md)
 
 ## What you need
 
-**Release:** Cloud + Standard ≥ 7.54 (1909) — that is what EML asks for.
+**Release:** Cloud + Standard ≥ 7.57 (2022) — EML itself is older, but the
+behavior definition of the business object is written in `strict ( 2 )`, and that
+is what sets the floor.
 
 **Branch:** [`03-rap`](https://github.com/abap2UI5/samples-stack/tree/03-rap)
 — this package alone, without the other thirteen on your system.
 
-ABAP Platform >= 1909 or a BTP ABAP Environment. The business object
+ABAP Platform >= 2022 or a BTP ABAP Environment. The business object
 `Z2UI5_R_SMPS_TRV` and its table come with this package ([`src/03/01`](01)), so
 nothing else has to be installed.
 
@@ -60,7 +62,7 @@ purpose, but not so small that consuming it is uninteresting.
 | Field | |
 |---|---|
 | `TravelId` | the readable key, 8 digits. **Assigned by the BO**, never by the caller |
-| `AgencyId`, `CustomerId` | mandatory |
+| `AgencyId`, `CustomerId` | mandatory — a hint to a UI, not a check: `CustomerId` has a validation, `AgencyId` has none and is saved empty |
 | `BeginDate`, `EndDate` | mandatory, and `EndDate` must not be before `BeginDate` |
 | `BookingFee`, `CurrencyCode` | what the caller may write |
 | `TotalPrice` | **readonly** — the BO derives it |

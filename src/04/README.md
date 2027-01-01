@@ -12,13 +12,15 @@ whole lifecycle fits in a handful of statements.
 
 ## What you need
 
-**Release:** Cloud + Standard ≥ 7.54 (1909), the same as
-[`03`](../03/README.md) — draft handling adds nothing on top of EML.
+**Release:** Cloud + Standard ≥ 7.58 (2023), one release above
+[`03`](../03/README.md) — draft handling itself is older, but the behavior
+definition declares `draft action Activate optimized`, and that is what sets the
+floor.
 
 **Branch:** [`04-rap-draft`](https://github.com/abap2UI5/samples-stack/tree/04-rap-draft)
 — this package alone, without the other thirteen on your system.
 
-ABAP Platform >= 1909 or a BTP ABAP Environment. The draft enabled business object
+ABAP Platform >= 2023 or a BTP ABAP Environment. The draft enabled business object
 and its two tables come with this package ([`src/04/01`](01)).
 
 Fill the table with `Z2UI5_CL_SMPS_DATA_TRD` (F9 in ADT) or press *Regenerate Demo

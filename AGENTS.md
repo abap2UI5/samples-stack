@@ -337,11 +337,12 @@ gone.
   **Its source is the class**, all three levels of it: title and short
   description from `DESCRIPT`, the line under them from `@summary`, the small
   type from `@keywords`. It read the overview app's catalogue for one commit,
-  which was better than DESCRIPT alone and still one step short: a sample'''s
+  which was better than DESCRIPT alone and still one step short: a sample's
   description sat in a DIFFERENT class from the sample.
 
-  The old note, kept because the numbers are the argument for `@summary`:
-  Both exist and they disagree — `Z2UI5_CL_SMPS_APP_315`'s DESCRIPT reads
+  The note from that one commit, kept because the numbers are the argument for
+  `@summary` - it describes the state BEFORE `@summary`, not today's:
+  Both existed and they disagreed — `Z2UI5_CL_SMPS_APP_315`'s DESCRIPT reads
   *"Model - Use OData models"* while the overview says *"Two OData models in one view"* with *"one
   table bound to each, column headers from the metadata"* under it. The second
   is the curated text, the first is a 60-character abapGit short text written
@@ -349,8 +350,9 @@ gone.
   **third** description of every sample, disagreeing with the app this page
   claims to be a reading copy of.
 
-  So: title and detail come from `z2ui5_cl_smps_app_000`, the search terms from
-  the class's `@keywords`, the link from the file path. One place per fact.
+  So, for that one commit, title and detail came from `z2ui5_cl_smps_app_000`.
+  Today all three come from the class (above), and `check:keywords` holds the
+  overview's detail line to the class's `@summary`. One place per fact.
 
   Two checks close the loop in both directions. `check-overview` refuses a
   catalogue entry naming a class that does not exist; `check:samples-md`
@@ -456,8 +458,8 @@ pass over the classes on `main` — `stats.types` and the `*-too-new` findings.
   `/playground/samples/thumbs/<class>.png`), from the same harness against the
   same `main`, so what a card shows is still what the render gate checks. Expect gaps, and expect the same ones:
   re-measured over this corpus (2026-09, `screenshotFiles( )` over `src` at the
-  pinned runtime) **19 of the 32 app classes photograph, 24 of the 37 documents
-  they build**, and the 13 that do not are the same three stable categories the
+  pinned runtime, a corpus of 32 app classes then, 52 today) **19 of the 32 app
+  classes photograph, 24 of the 37 documents they build**, and the 13 that do not are the same three stable categories the
   first measurement (2026-08, 18 of 31) found — `sap.ui.comp` controls
   (SAPUI5-only, absent from the harness's OpenUI5 runtime: 7 of the 9 Smart
   Controls samples — SmartFilterBar, SmartForm, SmartVariantManagement,

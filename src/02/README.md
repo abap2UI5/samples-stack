@@ -53,7 +53,7 @@ app `?app_start=z2ui5_cl_smps_app_000`, which lists every sample of this reposit
 SELECT-OPTIONS experience in the browser (value help, several conditions,
 `contains` / `between` / `greater-than`, include and exclude), and the app maps the
 returned conditions 1:1 onto an ABAP range table — `SIGN`/`OPTION`/`LOW`/`HIGH` — and
-filters with `... WHERE product_type IN r_product_type`. Both the derived
+filters with `... WHERE product_type IN lr_type`. Both the derived
 SELECT-OPTIONS and the matching rows are on screen, so the mapping is visible.
 
 `479` goes one step further: a SmartChart draws from an **analytical** OData V2

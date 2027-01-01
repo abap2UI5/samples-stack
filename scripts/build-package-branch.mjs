@@ -3,8 +3,8 @@
 // force-pushed as that package's branch. See create-package-branches.yaml.
 //
 // Why: abapGit imports a whole repository, there is no sparse checkout. This
-// repository spans ten packages with different floors - three of them are
-// on-premise only, three need 1909 or newer - so a system that only wants
+// repository spans fourteen packages with different floors - four of them are
+// on-premise only, six need 2022 or newer - so a system that only wants
 // src/01 today has to take src/06, src/07 and src/08 with it and gets
 // activation errors for technology it never asked for. One branch per package
 // makes the abapGit branch dropdown the place where you pick your feature.

@@ -1,4 +1,4 @@
-[![abap version](https://img.shields.io/badge/abap%20version-standard%20%28%E2%89%A5%201909%29-blue)](#setup)
+[![abap version](https://img.shields.io/badge/abap%20version-standard%20%28per%20package%2C%20%E2%89%A5%207.40%20SP08%29-blue)](#setup)
 [![namespace](https://img.shields.io/badge/namespace-z2ui5__cl__smps-blue)](abaplint.jsonc)
 [![abap2UI5](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fabap2UI5%2Fsamples-stack%2Fbadges%2Fabap2ui5.json)](#what-is-in-here)
 [![AI-ready: llms.txt · skills · MCP](https://img.shields.io/badge/AI--ready-llms.txt%20%C2%B7%20skills%20%C2%B7%20MCP-blue)](https://abap2ui5.github.io/docs/get_started/ai.html)
@@ -72,9 +72,9 @@ package, and skip the rest:
 |---|---|---|
 | Bind a view straight to an OData V2 service you already run | [`src/01`](src/01/README.md) — OData | an activated OData V2 service |
 | Get columns, filters and value help for free from OData metadata — SmartTable, SmartField, SmartFilterBar | [`src/02`](src/02/README.md) — Smart Controls | SAPUI5 + an activated Gateway service |
-| Put a screen in front of a RAP business object, in plain ABAP with EML | [`src/03`](src/03/README.md) — RAP | ≥ 1909; the business object ships with the package |
-| Add draft handling on top — edit, resume, discard, activate | [`src/04`](src/04/README.md) — RAP with Draft | ≥ 1909; the draft business object ships with the package |
-| React to what a business object announces, while it happens | [`src/05`](src/05/README.md) — Business Events | ≥ 2021, the release that carries RAP business events |
+| Put a screen in front of a RAP business object, in plain ABAP with EML | [`src/03`](src/03/README.md) — RAP | ≥ 2022; the business object ships with the package |
+| Add draft handling on top — edit, resume, discard, activate | [`src/04`](src/04/README.md) — RAP with Draft | ≥ 2023; the draft business object ships with the package |
+| React to what a business object announces, while it happens | [`src/05`](src/05/README.md) — Business Events | ≥ 2023, the release that carries the local handler for RAP business events |
 | Keep session state and an ABAP `ENQUEUE` lock alive between two clicks | [`src/06`](src/06/README.md) — Stateful Sessions / Locks | on-premise; the lock table ships with the package |
 | Push messages from ABAP into every open browser tab, without JavaScript | [`src/07`](src/07/README.md) — AMC/APC | on-premise; activate one ICF node in `SICF` |
 | Play or serve a file the MIME repository already holds | [`src/08`](src/08/README.md) — MIME Play Audio | on-premise; activate one ICF service in `SICF` |
@@ -94,9 +94,9 @@ column into concrete steps; the table below adds the exact release floors.
 |---|---|---|---|
 | [`src/01`](src/01) | **[OData](src/01/README.md)** — bind a table to an OData V2 model | an activated OData V2 service | Cloud + Standard ≥ 7.40 SP08 |
 | [`src/02`](src/02) | **[Smart Controls](src/02/README.md)** — `sap.ui.comp` driven by OData metadata | SAPUI5 + an activated Gateway service | Cloud + Standard ≥ 7.40 SP08 |
-| [`src/03`](src/03) | **[RAP](src/03/README.md)** — consume a business object with EML | ABAP Platform >= 1909; the BO ships with this repo | Cloud + Standard ≥ 7.54 (1909) |
-| [`src/04`](src/04) | **[RAP with Draft](src/04/README.md)** — use draft handling | as above | Cloud + Standard ≥ 7.54 (1909) |
-| [`src/05`](src/05) | **[Business Events](src/05/README.md)** — react to RAP events, log them, show them | as above | Cloud + Standard ≥ 7.56 (2021) |
+| [`src/03`](src/03) | **[RAP](src/03/README.md)** — consume a business object with EML | ABAP Platform >= 2022; the BO ships with this repo | Cloud + Standard ≥ 7.57 (2022) |
+| [`src/04`](src/04) | **[RAP with Draft](src/04/README.md)** — use draft handling | ABAP Platform >= 2023; the BO ships with this repo | Cloud + Standard ≥ 7.58 (2023) |
+| [`src/05`](src/05) | **[Business Events](src/05/README.md)** — react to RAP events, log them, show them | as above | Cloud + Standard ≥ 7.58 (2023) |
 | [`src/06`](src/06) | **[Stateful Sessions / Locks](src/06/README.md)** — sticky session, `ENQUEUE` | ABAP Standard (on-premise), the table `Z2UI5_T_SLK` | Standard only, ≥ 7.40 SP08 |
 | [`src/07`](src/07) | **[AMC/APC](src/07/README.md)** — a news feed over WebSocket | on-premise APC/AMC, the ICF node `Z2UI5_APC_SMP_2` | Standard only, ≥ 7.50 |
 | [`src/08`](src/08) | **[MIME Play Audio](src/08/README.md)** — play a sound from the MIME repository | the ICF service `/SAP/PUBLIC/BC/ABAP/mime_demo` | Standard only, ≥ 7.50 |
@@ -127,7 +127,7 @@ earlier:
 ### Reading the *Runs on* column
 
 **Cloud** is the ABAP Cloud stack — a BTP ABAP Environment or an on-stack cloud
-development tenant. Three packages cannot go there, and it is the technology, not
+development tenant. Four packages cannot go there, and it is the technology, not
 the sample, that keeps them out: `06` locks through the function modules
 `ENQUEUE_E_TABLE` / `ENQUEUE_READ` and holds a stateful ICF session, `07` needs
 on-premise APC/AMC, `08` reads the MIME repository over an ICF path, `14` renders
@@ -135,7 +135,7 @@ Adobe Forms through the classic `FP_JOB_OPEN` runtime. None of those is a releas
 ABAP Cloud API.
 
 **Standard** is the on-premise release, given as the `SAP_BASIS` version with the
-ABAP Platform name where there is one — `7.54` is 1909, `7.56` is 2021. The number
+ABAP Platform name where there is one — `7.57` is 2022, `7.58` is 2023. The number
 is the higher of two floors:
 
 - *the ABAP the package is written in.* The branch `702` carries a 7.02
@@ -145,30 +145,38 @@ is the higher of two floors:
   syntax floors are measured, not estimated: one abaplint run per release over the
   tree, and the number in the table is the lowest release the package parses clean
   at.
-- *the technology the package plays with.* EML lifts `03` and `04` to 1909, RAP
-  business events lift `05` to 2021, a deep action parameter carrying a file
-  lifts `11` to 2025, default functions and the RAP context class lift `12` to
-  2025, the XCO XLSX library and the ABAP Cloud mail API lift `13` to 2023. If one
-  of them does not activate on your system, that package is out of reach and
-  nothing else in this repository is affected.
+- *the technology the package plays with.* EML alone would ask for 1909, but
+  the business objects these packages ship are written in younger behavior
+  definition syntax, and that is what sets the floor: `strict ( 2 )` lifts `03`
+  to 2022, `draft action Activate optimized` lifts `04` to 2023, the local
+  handler for RAP business events lifts `05` to 2023, a deep action parameter
+  carrying a file lifts `11` to 2025, default functions and the RAP context
+  class lift `12` to 2025, the XCO XLSX library and the ABAP Cloud mail API lift
+  `13` to 2023. These floors are read from the ABAP release news, not measured:
+  abaplint does not parse a behavior definition, so no run here can prove
+  them. If one of the packages does not activate on your system, it is out of
+  reach and nothing else in this repository is affected.
 - *the HTTP client of the stack.* `10` calls a language model over HTTPS, and
   the two stacks release different clients for that — `cl_http_client` on an
   SM59 destination on Standard, `cl_web_http_client_manager` on ABAP Cloud. So
   the package carries one small transport class per stack, each activating on
   its own stack only, and the samples pick whichever is there at runtime.
 
-The repository **as a whole** therefore asks for 1909, because `03`–`05` do. A
-single package can ask for much less — which matters if you are only here for one
-of them.
+The repository **as a whole** therefore asks for 2025, because `11` and `12` do,
+and for an on-premise system on top, because `06`, `07`, `08` and `14` do. A
+single package can ask for much less — which is why every package has a branch of
+its own, and why that branch is what most systems should pull.
 
 ## Setup
 
 1. Install [abap2UI5](https://github.com/abap2UI5/abap2UI5).
 2. Pull this repository with [abapGit](https://abapgit.org) — `main` for all fourteen
    packages, or the branch of the single package you came for (see
-   [One package at a time](#one-package-at-a-time)). `main` as a whole runs on
-   ABAP Platform >= 1909 or a BTP ABAP Environment — that is what EML asks for.
-   On 7.02 pull the branch `702`, the packages that have a 7.02 form.
+   [One package at a time](#one-package-at-a-time)). `main` as a whole activates
+   cleanly only on ABAP Platform >= 2025 on-premise; everywhere else the packages
+   your system cannot run report activation errors and the rest works — the
+   branch of one package avoids that. On 7.02 pull the branch `702`, the packages
+   that have a 7.02 form.
 3. Set up whatever the package you picked builds on — its README says so in one
    short section.
 4. Start an app with `?app_start=<class name>`.
@@ -191,8 +199,9 @@ You do not have to look a number up. `?app_start=z2ui5_cl_smps_app_000` lists
 **every sample of this repository**, one collapsible section per package, and
 starts each one in a new browser tab — so the overview stays where it is and
 several samples can run side by side. Its header button, *Regenerate Demo Data*,
-deletes every travel of both RAP packages — yours included — and creates the demo
-set again.
+deletes the demo data of the three RAP packages that have some (`03`, `04` and
+`12`) — every travel and every draft, yours included — and creates the demo set
+again.
 
 It is also the honest answer to *what does my system actually support*: the
 overview looks every sample up at runtime instead of referencing it statically, so
@@ -204,9 +213,9 @@ this system can run.
 ## One package at a time
 
 abapGit imports a **whole repository** — there is no way to pull half of one. On
-`main` that means a system that came for `01` also gets the three on-premise
-packages and the three that need 1909, and reports activation errors for
-technology it never asked for.
+`main` that means a system that came for `01` also gets the four on-premise
+packages and the six that need 2022 to 2025, and reports activation
+errors for technology it never asked for.
 
 So every package additionally lives on **its own branch**. Each branch carries the
 number of the package it holds, so the abapGit branch dropdown lists them in the
@@ -217,9 +226,9 @@ overview app and nothing else:
 |---|---|---|
 | [`01-odata`](../../tree/01-odata) | [`src/01`](src/01) — OData | Cloud + Standard ≥ 7.40 SP08 |
 | [`02-smart-controls`](../../tree/02-smart-controls) | [`src/02`](src/02) — Smart Controls | Cloud + Standard ≥ 7.40 SP08 |
-| [`03-rap`](../../tree/03-rap) | [`src/03`](src/03) — RAP | Cloud + Standard ≥ 7.54 (1909) |
-| [`04-rap-draft`](../../tree/04-rap-draft) | [`src/04`](src/04) — RAP with Draft | Cloud + Standard ≥ 7.54 (1909) |
-| [`05-business-events`](../../tree/05-business-events) | [`src/05`](src/05) — Business Events | Cloud + Standard ≥ 7.56 (2021) |
+| [`03-rap`](../../tree/03-rap) | [`src/03`](src/03) — RAP | Cloud + Standard ≥ 7.57 (2022) |
+| [`04-rap-draft`](../../tree/04-rap-draft) | [`src/04`](src/04) — RAP with Draft | Cloud + Standard ≥ 7.58 (2023) |
+| [`05-business-events`](../../tree/05-business-events) | [`src/05`](src/05) — Business Events | Cloud + Standard ≥ 7.58 (2023) |
 | [`06-stateful-locks`](../../tree/06-stateful-locks) | [`src/06`](src/06) — Stateful Sessions / Locks | Standard only, ≥ 7.40 SP08 |
 | [`07-amc-apc`](../../tree/07-amc-apc) | [`src/07`](src/07) — AMC/APC | Standard only, ≥ 7.50 |
 | [`08-mime`](../../tree/08-mime) | [`src/08`](src/08) — MIME Play Audio | Standard only, ≥ 7.50 |
@@ -303,7 +312,7 @@ in CI. The node checks carry no dependencies, so they take seconds.
 | `check-atc` | the extended-check (SLIN/ATC) findings a script can decide — a `SELECT` without `WHERE` that does not say so, `sy-subrc` after a dynamic `ASSIGN`, a text symbol passed as a `string` |
 | `check-app-rules` | the shared abaplint rule block still matches its source in [abap2UI5](https://github.com/abap2UI5/abap2UI5) |
 | `check-prose-names` | every class name written in prose exists — including the sibling repositories' |
-| `check-framework-pin` | the abaplint config pins abap2UI5 to a release tag, never to whatever is on `main` |
+| `check-framework-pin` | every abaplint config names the abap2UI5 branch it compiles against, and it is `main` — no stale feature branch, no duplicate `"branch"` key, no implicit default |
 | `check-released-api` | every package whose *Runs on* says Cloud, linted at Cloud against the released objects — an API ABAP Cloud does not release is an error |
 | `check-catalogue` | [`catalogue.json`](catalogue.json) and `catalogue-derived.json` still are what the generators would write — the same catalogue as data, committed for tooling that fetches one file instead of scanning the tree — and with them every package has a README row that parses, every app sits in a package, and none is missing its `@summary` or `@keywords` |
 | `create-package-branches` | rebuilds the fourteen per-package branches, each verified with abaplint at its own release before it is pushed |

@@ -13,9 +13,9 @@ The short version:
 
 ```sh
 npm ci
-npm run check        # abaplint + abap2UI5-linter + the overview check
+npm run check        # abaplint + abap2UI5-linter + every consistency check, the 7.02 downport and the rename
 ```
 
-`npm run check` is what CI runs. Work on `main`; the ten package branches are
+`npm run check` is what CI runs. Work on `main`; the fourteen package branches are
 generated and force-pushed from it, so anything committed there is lost at the
 next build.

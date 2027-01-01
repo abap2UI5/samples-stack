@@ -37,7 +37,7 @@ nothing has to be installed separately.
 | a report with a selection, a total and an `.xlsx` export | [`031`](z2ui5_cl_smps_app_031.clas.abap) |
 
 The XCO calls sit in [`Z2UI5_CL_SMPS_XLSX`](z2ui5_cl_smps_xlsx.clas.abap), which
-the three samples share: an `.xlsx` in, a table of strings out, and the way
+the samples of this package share: an `.xlsx` in, a table of strings out, and the way
 back.
 
 ```abap

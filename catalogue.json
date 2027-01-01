@@ -45,11 +45,11 @@
       "package": "src/03",
       "technology": "RAP",
       "topic": "consume a business object with EML",
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "needs": "ABAP Platform >= 2022; the BO ships with this repo",
+      "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
       "cloud": true,
-      "release": "7.54 (1909)",
-      "note": "",
+      "release": "7.57 (2022)",
+      "note": "The ABAP parses at 7.54; the floor is the behavior definition: strict ( 2 ) is there from 7.57 (2022) on, view entities from 7.55, global authorization and early numbering in a managed business object from 7.56.",
       "branch": "03-rap",
       "readme": "src/03/README.md"
     },
@@ -57,11 +57,11 @@
       "package": "src/04",
       "technology": "RAP with Draft",
       "topic": "use draft handling",
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "needs": "ABAP Platform >= 2023; the BO ships with this repo",
+      "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
       "cloud": true,
-      "release": "7.54 (1909)",
-      "note": "",
+      "release": "7.58 (2023)",
+      "note": "The ABAP parses at 7.54; the floor is the behavior definition: draft action Activate optimized is there from 7.58 (2023) on, draft handling itself from 7.55, strict mode and global authorization from 7.56.",
       "branch": "04-rap-draft",
       "readme": "src/04/README.md"
     },
@@ -69,11 +69,11 @@
       "package": "src/05",
       "technology": "Business Events",
       "topic": "react to RAP events, log them, show them",
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
-      "runsOn": "Cloud + Standard ≥ 7.56 (2021)",
+      "needs": "ABAP Platform >= 2023; the BO ships with this repo",
+      "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
       "cloud": true,
-      "release": "7.56 (2021)",
-      "note": "RAP business events are younger than EML: the ABAP parses at 7.54, the feature itself is there from 2021 on. If RAISE ENTITY EVENT does not activate on your system, this package is out of reach.",
+      "release": "7.58 (2023)",
+      "note": "RAP business events are younger than EML: the ABAP parses at 7.54, events in a behavior definition are there from 7.57 on, and the local event handler this package logs them with (FOR EVENTS OF, cl_abap_behavior_event_handler) from 7.58 (2023) on. If RAISE ENTITY EVENT does not activate on your system, this package is out of reach.",
       "branch": "05-business-events",
       "readme": "src/05/README.md"
     },
@@ -442,9 +442,9 @@
         "entity",
         "behavior"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2022; the BO ships with this repo",
       "branch": "03-rap",
       "setup": "src/03/README.md"
     },
@@ -464,9 +464,9 @@
         "commit",
         "datepicker"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2022; the BO ships with this repo",
       "branch": "03-rap",
       "setup": "src/03/README.md"
     },
@@ -486,9 +486,9 @@
         "commit",
         "table"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2022; the BO ships with this repo",
       "branch": "03-rap",
       "setup": "src/03/README.md"
     },
@@ -508,9 +508,9 @@
         "commit",
         "table"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2022; the BO ships with this repo",
       "branch": "03-rap",
       "setup": "src/03/README.md"
     },
@@ -530,9 +530,9 @@
         "popup",
         "objectstatus"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2022; the BO ships with this repo",
       "branch": "03-rap",
       "setup": "src/03/README.md"
     },
@@ -554,9 +554,9 @@
         "travel",
         "multiselect"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2022; the BO ships with this repo",
       "branch": "03-rap",
       "setup": "src/03/README.md"
     },
@@ -580,9 +580,9 @@
         "travel",
         "multiselect"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2022; the BO ships with this repo",
       "branch": "03-rap",
       "setup": "src/03/README.md"
     },
@@ -606,9 +606,9 @@
         "eml",
         "travel"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2022; the BO ships with this repo",
       "branch": "03-rap",
       "setup": "src/03/README.md"
     },
@@ -628,9 +628,9 @@
         "which",
         "travels"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2023; the BO ships with this repo",
       "branch": "04-rap-draft",
       "setup": "src/04/README.md"
     },
@@ -650,9 +650,9 @@
         "lock",
         "mode"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2023; the BO ships with this repo",
       "branch": "04-rap-draft",
       "setup": "src/04/README.md"
     },
@@ -671,9 +671,9 @@
         "save",
         "modify"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2023; the BO ships with this repo",
       "branch": "04-rap-draft",
       "setup": "src/04/README.md"
     },
@@ -693,9 +693,9 @@
         "leave",
         "mode"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2023; the BO ships with this repo",
       "branch": "04-rap-draft",
       "setup": "src/04/README.md"
     },
@@ -715,9 +715,9 @@
         "popup",
         "complete"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+      "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2023; the BO ships with this repo",
       "branch": "04-rap-draft",
       "setup": "src/04/README.md"
     },
@@ -736,9 +736,9 @@
         "raise",
         "publish"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.56 (2021)",
+      "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2023; the BO ships with this repo",
       "branch": "05-business-events",
       "setup": "src/05/README.md"
     },
@@ -757,9 +757,9 @@
         "consumer",
         "subscribe"
       ],
-      "runsOn": "Cloud + Standard ≥ 7.56 (2021)",
+      "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
       "cloud": true,
-      "needs": "ABAP Platform >= 1909; the BO ships with this repo",
+      "needs": "ABAP Platform >= 2023; the BO ships with this repo",
       "branch": "05-business-events",
       "setup": "src/05/README.md"
     },
