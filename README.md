@@ -199,7 +199,7 @@ You do not have to look a number up. `?app_start=z2ui5_cl_smps_app_000` lists
 **every sample of this repository**, one collapsible section per package, and
 starts each one in a new browser tab — so the overview stays where it is and
 several samples can run side by side. Its header button, *Regenerate Demo Data*,
-deletes the demo data of the three RAP packages that have some (`03`, `04` and
+asks first and then deletes the demo data of the three RAP packages that have some (`03`, `04` and
 `12`) — every travel and every draft, yours included — and creates the demo set
 again.
 

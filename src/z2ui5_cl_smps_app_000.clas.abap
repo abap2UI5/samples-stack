@@ -103,6 +103,7 @@ CLASS z2ui5_cl_smps_app_000 DEFINITION PUBLIC.
       "! so that a reader does not take one for the other
       BEGIN OF cs_backend_event,
         regenerate TYPE string VALUE `REGENERATE` ##NO_TEXT,
+        confirmed  TYPE string VALUE `REGENERATE_CONFIRMED` ##NO_TEXT,
         nav        TYPE string VALUE `NAV_APP` ##NO_TEXT,
         install    TYPE string VALUE `INSTALL` ##NO_TEXT,
       END OF cs_backend_event.
@@ -327,6 +328,22 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
     CASE client->get_event( ).
 
       WHEN cs_backend_event-regenerate.
+
+        " the reset deletes for every user of the client, not only for whoever
+        " pressed - so the press asks first. The box raises its onclose event
+        " with the button as the first argument.
+        client->message_box_display(
+            text    = `This deletes the demo data of the RAP packages - every travel and every draft, of every user - ` &&
+                      `and creates the demo set again.`
+            type    = `confirm`
+            title   = `Regenerate Demo Data`
+            onclose = cs_backend_event-confirmed ).
+
+      WHEN cs_backend_event-confirmed.
+
+        IF client->get_event_arg( ) <> `OK`.
+          RETURN.
+        ENDIF.
 
         " every business object at once - the samples of src/03 run against
         " the travel without draft, those of src/04 against the draft enabled
