@@ -49,7 +49,8 @@ CLASS z2ui5_cl_smps_app_025 DEFINITION PUBLIC.
       RETURNING
         VALUE(result) TYPE string.
 
-    "! the intent URL built here, for every system
+    "! the intent URL built here, for a system without cl_lsapi_manager - with
+    "! the launchpad path of an on-premise system
     METHODS url_by_intent
       RETURNING
         VALUE(result) TYPE string.
@@ -325,14 +326,18 @@ CLASS z2ui5_cl_smps_app_025 IMPLEMENTATION.
   METHOD url_by_intent.
 
     " #<semantic object>-<action>?<name>=<value>&... behind the launchpad of
-    " this system - every value URL-encoded
+    " this system - every part of it URL-encoded, the object and the action
+    " too: all of them are typed by the user. /sap/bc/ui2/flp is where an
+    " on-premise system serves its launchpad; an ABAP Cloud system serves it
+    " under /ui, so there this path is the one thing to change
     DATA(query) = concat_lines_of(
         table = VALUE string_table( FOR s_param IN t_params WHERE ( name IS NOT INITIAL )
                                     ( |{ escape( val = s_param-name format = cl_abap_format=>e_url_full ) }={
                                          escape( val = s_param-value format = cl_abap_format=>e_url_full ) }| ) )
         sep   = `&` ).
 
-    result = |/sap/bc/ui2/flp#{ semantic_object }-{ action }|.
+    result = |/sap/bc/ui2/flp#{ escape( val = semantic_object format = cl_abap_format=>e_url_full ) }-{
+                                escape( val = action format = cl_abap_format=>e_url_full ) }|.
     IF query IS NOT INITIAL.
       result = |{ result }?{ query }|.
     ENDIF.
