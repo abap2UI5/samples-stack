@@ -71,6 +71,16 @@ CLASS z2ui5_cl_smps_app_024 DEFINITION PUBLIC.
         pdf   TYPE xstring
         error TYPE string.
 
+    "! TEXT with the message the failed function module left in sy-msg* - the
+    "! message is what says why, the return code alone only says that. HINT
+    "! stands in where there is no message
+    METHODS failure_text
+      IMPORTING
+        text          TYPE string
+        hint          TYPE string OPTIONAL
+      RETURNING
+        VALUE(result) TYPE string.
+
     METHODS file_download
       IMPORTING
         name      TYPE string
@@ -282,7 +292,8 @@ CLASS z2ui5_cl_smps_app_024 IMPLEMENTATION.
         internal_error  = 4
         OTHERS          = 5.
     IF sy-subrc <> 0.
-      error = |FP_JOB_OPEN failed with sy-subrc { sy-subrc } - is ADS configured?|.
+      error = failure_text( text = |FP_JOB_OPEN failed with sy-subrc { sy-subrc }|
+                            hint = `is ADS configured?` ).
       RETURN.
     ENDIF.
 
@@ -306,7 +317,7 @@ CLASS z2ui5_cl_smps_app_024 IMPLEMENTATION.
           PARAMETER-TABLE t_param
           EXCEPTION-TABLE t_exc.
         IF sy-subrc <> 0.
-          error = |{ function } failed with sy-subrc { sy-subrc }|.
+          error = failure_text( |{ function } failed with sy-subrc { sy-subrc }| ).
         ENDIF.
 
       CATCH cx_sy_dyn_call_error INTO DATA(call_error).
@@ -320,12 +331,28 @@ CLASS z2ui5_cl_smps_app_024 IMPLEMENTATION.
       EXCEPTIONS
         OTHERS = 1.
     IF sy-subrc <> 0 AND error IS INITIAL.
-      error = |FP_JOB_CLOSE failed with sy-subrc { sy-subrc }|.
+      error = failure_text( |FP_JOB_CLOSE failed with sy-subrc { sy-subrc }| ).
     ENDIF.
 
     IF error IS INITIAL.
       pdf = output-pdf.
     ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD failure_text.
+
+    " a function module that ends with MESSAGE ... RAISING leaves its message
+    " in sy-msg*; one that ends with a plain RAISE leaves sy-msgid empty, and
+    " a MESSAGE statement on an empty message is no text to show
+    IF sy-msgid IS NOT INITIAL.
+      MESSAGE ID sy-msgid TYPE 'E' NUMBER sy-msgno WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4 INTO DATA(message).
+    ENDIF.
+
+    result = COND #( WHEN message IS NOT INITIAL THEN |{ text } - { message }|
+                     WHEN hint IS NOT INITIAL    THEN |{ text } - { hint }|
+                     ELSE text ).
 
   ENDMETHOD.
 
