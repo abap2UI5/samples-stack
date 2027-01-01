@@ -25,6 +25,9 @@ etag master LocalLastChangedAt
   field ( readonly ) OverallStatus, TotalPrice;
   field ( readonly ) CreatedBy, CreatedAt, LastChangedBy, LastChangedAt, LocalLastChangedAt;
 
+  // mandatory is a hint to whoever builds a UI on this - the runtime checks
+  // nothing for it. What must not be empty needs a validation: CustomerId and
+  // the dates have one below, AgencyId has none and is saved empty
   field ( mandatory ) AgencyId, CustomerId, BeginDate, EndDate;
 
   determination setInitialValues on modify { create; }

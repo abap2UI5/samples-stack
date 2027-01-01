@@ -200,8 +200,10 @@ CLASS lhc_travel IMPLEMENTATION.
         WITH VALUE #( FOR key IN keys
                       ( %tky          = key-%tky
                         overallstatus = 'A' ) )
+      FAILED DATA(update_failed)
       REPORTED DATA(update_reported).
 
+    failed   = CORRESPONDING #( DEEP update_failed ).
     reported = CORRESPONDING #( DEEP update_reported ).
 
     " an action with `result [1] $self` returns the changed instance, so the
@@ -226,8 +228,10 @@ CLASS lhc_travel IMPLEMENTATION.
         WITH VALUE #( FOR key IN keys
                       ( %tky          = key-%tky
                         overallstatus = 'X' ) )
+      FAILED DATA(update_failed)
       REPORTED DATA(update_reported).
 
+    failed   = CORRESPONDING #( DEEP update_failed ).
     reported = CORRESPONDING #( DEEP update_reported ).
 
     READ ENTITIES OF z2ui5_r_smps_trv IN LOCAL MODE

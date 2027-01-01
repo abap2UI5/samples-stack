@@ -129,6 +129,10 @@ CLASS lhc_travel IMPLEMENTATION.
       RETURN.
     ENDIF.
 
+    " Good enough for a sample: MAX( ) is not safe against two users
+    " activating at the very same moment, and here nothing even notices -
+    " the key is the UUID, so both travels are saved with the same readable
+    " number. A productive business object draws it from a number range.
     SELECT SINGLE FROM z2ui5_t_smps_trd                 "#EC CI_NOWHERE
       FIELDS MAX( travel_id )
       INTO @DATA(max_id).
@@ -208,8 +212,10 @@ CLASS lhc_travel IMPLEMENTATION.
         WITH VALUE #( FOR key IN keys
                       ( %tky          = key-%tky
                         overallstatus = 'A' ) )
+      FAILED DATA(update_failed)
       REPORTED DATA(update_reported).
 
+    failed   = CORRESPONDING #( DEEP update_failed ).
     reported = CORRESPONDING #( DEEP update_reported ).
 
     " an action with `result [1] $self` returns the changed instance, so the
@@ -234,8 +240,10 @@ CLASS lhc_travel IMPLEMENTATION.
         WITH VALUE #( FOR key IN keys
                       ( %tky          = key-%tky
                         overallstatus = 'X' ) )
+      FAILED DATA(update_failed)
       REPORTED DATA(update_reported).
 
+    failed   = CORRESPONDING #( DEEP update_failed ).
     reported = CORRESPONDING #( DEEP update_reported ).
 
     READ ENTITIES OF z2ui5_r_smps_trd IN LOCAL MODE

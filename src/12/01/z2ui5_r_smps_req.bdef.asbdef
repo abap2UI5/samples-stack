@@ -30,6 +30,8 @@ etag master LastChangedAt
   // filled by the managed runtime from the @Semantics annotations of the CDS
   field ( readonly ) CreatedBy, CreatedAt, LastChangedAt;
 
+  // mandatory is a hint to whoever builds a UI on this - the runtime checks
+  // nothing for it, and Title has no validation: an empty title is saved
   field ( mandatory ) Title;
 
   determination setInitialStatus on modify { create; }

@@ -18,9 +18,7 @@
 "!                        %delete         = if_abap_behv=>mk-on
 "!                        %action-approve = if_abap_behv=>mk-on
 "!                        %action-reject  = if_abap_behv=>mk-on )
-"!       RESULT DATA(s_permissions)
-"!       FAILED DATA(s_failed)
-"!       REPORTED DATA(s_reported).
+"!       RESULT DATA(s_permissions).
 "!
 "! The switch "Ignore permissions" enables every button anyway - press one on
 "! a decided request and the business object answers with FAILED: the UI only
