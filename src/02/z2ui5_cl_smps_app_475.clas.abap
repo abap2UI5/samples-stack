@@ -1,5 +1,5 @@
 " @keywords smartform smartfield group groupelement columnlayout annotations
-" @summary needs the GWSAMPLE_BASIC OData service
+" @summary one product read from the service - every field, its label and its type come from the metadata - GWSAMPLE_BASIC
 CLASS z2ui5_cl_smps_app_475 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

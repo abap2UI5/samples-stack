@@ -1,5 +1,5 @@
 " @keywords smartform smartfield editable toggle edit mode
-" @summary needs the GWSAMPLE_BASIC OData service
+" @summary the same form with a switch between display and edit - GWSAMPLE_BASIC
 CLASS z2ui5_cl_smps_app_476 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

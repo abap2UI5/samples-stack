@@ -216,13 +216,15 @@
       "package": "src/01",
       "technology": "OData",
       "title": "Two Models in One View",
-      "summary": "one table bound to each, column headers from the metadata",
+      "summary": "one table bound to each, the first with its column headers from the metadata",
       "keywords": [
         "odata",
         "model",
         "service",
         "entityset",
-        "switch_default_model_path",
+        "set_odata_model",
+        "named",
+        "model",
         "external",
         "binding"
       ],
@@ -304,7 +306,7 @@
       "package": "src/02",
       "technology": "Smart Controls",
       "title": "SmartField in a SmartForm",
-      "summary": "needs the GWSAMPLE_BASIC OData service",
+      "summary": "one product read from the service - every field, its label and its type come from the metadata - GWSAMPLE_BASIC",
       "keywords": [
         "smartform",
         "smartfield",
@@ -325,7 +327,7 @@
       "package": "src/02",
       "technology": "Smart Controls",
       "title": "SmartForm, editable toggle",
-      "summary": "needs the GWSAMPLE_BASIC OData service",
+      "summary": "the same form with a switch between display and edit - GWSAMPLE_BASIC",
       "keywords": [
         "smartform",
         "smartfield",
@@ -346,7 +348,7 @@
       "package": "src/02",
       "technology": "Smart Controls",
       "title": "SmartFilterBar and SmartTable",
-      "summary": "needs the GWSAMPLE_BASIC OData service",
+      "summary": "the filter bar builds its fields and the table its columns from the metadata, and one drives the other - GWSAMPLE_BASIC",
       "keywords": [
         "smartfilterbar",
         "smarttable",
@@ -367,7 +369,7 @@
       "package": "src/02",
       "technology": "Smart Controls",
       "title": "Page Variant Management",
-      "summary": "needs the GWSAMPLE_BASIC OData service",
+      "summary": "one variant that saves the filter bar and the table together - GWSAMPLE_BASIC",
       "keywords": [
         "smartvariantmanagement",
         "page",

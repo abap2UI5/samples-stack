@@ -248,7 +248,8 @@ CLASS z2ui5_cl_smps_app_000 DEFINITION PUBLIC.
       RETURNING
         VALUE(result) TYPE string.
 
-    "! calls DATA_RESET on one of the demo data classes, empty if absent
+    "! calls DATA_RESET on one of the demo data classes - empty if the class is
+    "! absent, the error text if the reset itself failed
     METHODS data_reset
       IMPORTING
         classname     TYPE string
@@ -466,7 +467,7 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
 
     render_package( page    = page
                     title   = `09 - Launchpad`
-                    hint    = `these four show what the shell adds - start them from a launchpad tile, not from here`
+                    hint    = `these show what the shell adds - start them from a launchpad tile, not from here`
                     branch  = `09-launchpad`
                     samples = t_launchpad
                     items   = client->_bind( t_launchpad ) ).
@@ -745,7 +746,7 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
 
   METHOD render_package.
 
-    " collapsible: ten packages are a long page, and most readers came for
+    " collapsible: fourteen packages are a long page, and most readers came for
     " one of them
     DATA(panel) = page->ele( `Panel`
         )->a( n = `headerText` t = title
@@ -930,12 +931,18 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
     " upper case, for the reason class_check_installed( ) gives
     DATA(name) = to_upper( classname ).
 
+    " two different answers: a class that is not there means the package is
+    " not installed, and that is no error. Anything else went wrong INSIDE the
+    " reset and has to reach the reader - swallowed, a failed reset would
+    " read as "not installed"
     TRY.
         CALL METHOD (name)=>('DATA_RESET')
           RECEIVING
             result = result.
-      CATCH cx_root ##CATCH_ALL.
+      CATCH cx_sy_dyn_call_illegal_class.
         CLEAR result.
+      CATCH cx_root INTO DATA(error) ##CATCH_ALL.
+        result = |the reset failed - { error->get_text( ) }|.
     ENDTRY.
 
   ENDMETHOD.
@@ -949,7 +956,7 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
 
     INSERT sample( no        = `315`
                    title     = `Two OData models in one view`
-                   detail    = `one table bound to each, column headers from the metadata`
+                   detail    = `one table bound to each, the first with its column headers from the metadata`
                    classname = `CL_SMPS_APP_315` ) INTO TABLE t_odata.
 
     INSERT sample( no        = `313`
@@ -966,19 +973,19 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
                    classname = `CL_SMPS_APP_319` ) INTO TABLE t_smart.
     INSERT sample( no        = `475`
                    title     = `SmartField inside a SmartForm`
-                   detail    = `needs the GWSAMPLE_BASIC OData service`
+                   detail    = `one product read from the service - every field, its label and its type come from the metadata - GWSAMPLE_BASIC`
                    classname = `CL_SMPS_APP_475` ) INTO TABLE t_smart.
     INSERT sample( no        = `476`
                    title     = `SmartForm, display/edit toggle`
-                   detail    = `needs the GWSAMPLE_BASIC OData service`
+                   detail    = `the same form with a switch between display and edit - GWSAMPLE_BASIC`
                    classname = `CL_SMPS_APP_476` ) INTO TABLE t_smart.
     INSERT sample( no        = `477`
                    title     = `SmartFilterBar driving a SmartTable`
-                   detail    = `needs the GWSAMPLE_BASIC OData service`
+                   detail    = `the filter bar builds its fields and the table its columns from the metadata, and one drives the other - GWSAMPLE_BASIC`
                    classname = `CL_SMPS_APP_477` ) INTO TABLE t_smart.
     INSERT sample( no        = `478`
                    title     = `Page variant management`
-                   detail    = `needs the GWSAMPLE_BASIC OData service`
+                   detail    = `one variant that saves the filter bar and the table together - GWSAMPLE_BASIC`
                    classname = `CL_SMPS_APP_478` ) INTO TABLE t_smart.
     INSERT sample( no        = `479`
                    title     = `SmartChart with NavigationPopover`

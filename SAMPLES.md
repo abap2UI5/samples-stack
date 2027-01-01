@@ -36,7 +36,7 @@ type who does not know it exists. `Ctrl+F` on this page uses them.
 
 | Sample | Class |
 |---|---|
-| Two Models in One View<br>one table bound to each, column headers from the metadata<br><sub>odata model service entityset switch_default_model_path external binding</sub> | [`Z2UI5_CL_SMPS_APP_315`](src/01/z2ui5_cl_smps_app_315.clas.abap) |
+| Two Models in One View<br>one table bound to each, the first with its column headers from the metadata<br><sub>odata model service entityset set_odata_model named model external binding</sub> | [`Z2UI5_CL_SMPS_APP_315`](src/01/z2ui5_cl_smps_app_315.clas.abap) |
 
 ### Smart Controls — `src/02`
 
@@ -45,10 +45,10 @@ type who does not know it exists. `Ctrl+F` on this page uses them.
 | Smart Table and Variants<br>with variant management - UI_PRODUCTLIST<br><sub>smarttable smartfilterbar variant management annotations controlconfiguration odata</sub> | [`Z2UI5_CL_SMPS_APP_313`](src/02/z2ui5_cl_smps_app_313.clas.abap) |
 | Switch Default Model<br>device, HTTP and OData model side by side - GWSAMPLE_BASIC<br><sub>switch_default_model_path odata model default binding smart controls</sub> | [`Z2UI5_CL_SMPS_APP_314`](src/02/z2ui5_cl_smps_app_314.clas.abap) |
 | Smart Multi Input<br>UI conditions mapped 1:1 onto an ABAP range table<br><sub>smartmultiinput multi input tokens smart controls odata</sub> | [`Z2UI5_CL_SMPS_APP_319`](src/02/z2ui5_cl_smps_app_319.clas.abap) |
-| SmartField in a SmartForm<br>needs the GWSAMPLE_BASIC OData service<br><sub>smartform smartfield group groupelement columnlayout annotations</sub> | [`Z2UI5_CL_SMPS_APP_475`](src/02/z2ui5_cl_smps_app_475.clas.abap) |
-| SmartForm, editable toggle<br>needs the GWSAMPLE_BASIC OData service<br><sub>smartform smartfield editable toggle edit mode</sub> | [`Z2UI5_CL_SMPS_APP_476`](src/02/z2ui5_cl_smps_app_476.clas.abap) |
-| SmartFilterBar and SmartTable<br>needs the GWSAMPLE_BASIC OData service<br><sub>smartfilterbar smarttable filter search annotations controlconfiguration</sub> | [`Z2UI5_CL_SMPS_APP_477`](src/02/z2ui5_cl_smps_app_477.clas.abap) |
-| Page Variant Management<br>needs the GWSAMPLE_BASIC OData service<br><sub>smartvariantmanagement page variant save smarttable smartfilterbar filter</sub> | [`Z2UI5_CL_SMPS_APP_478`](src/02/z2ui5_cl_smps_app_478.clas.abap) |
+| SmartField in a SmartForm<br>one product read from the service - every field, its label and its type come from the metadata - GWSAMPLE_BASIC<br><sub>smartform smartfield group groupelement columnlayout annotations</sub> | [`Z2UI5_CL_SMPS_APP_475`](src/02/z2ui5_cl_smps_app_475.clas.abap) |
+| SmartForm, editable toggle<br>the same form with a switch between display and edit - GWSAMPLE_BASIC<br><sub>smartform smartfield editable toggle edit mode</sub> | [`Z2UI5_CL_SMPS_APP_476`](src/02/z2ui5_cl_smps_app_476.clas.abap) |
+| SmartFilterBar and SmartTable<br>the filter bar builds its fields and the table its columns from the metadata, and one drives the other - GWSAMPLE_BASIC<br><sub>smartfilterbar smarttable filter search annotations controlconfiguration</sub> | [`Z2UI5_CL_SMPS_APP_477`](src/02/z2ui5_cl_smps_app_477.clas.abap) |
+| Page Variant Management<br>one variant that saves the filter bar and the table together - GWSAMPLE_BASIC<br><sub>smartvariantmanagement page variant save smarttable smartfilterbar filter</sub> | [`Z2UI5_CL_SMPS_APP_478`](src/02/z2ui5_cl_smps_app_478.clas.abap) |
 | SmartChart with NavPopover<br>an analytical service - you supply the path<br><sub>smartchart navpopover semanticobjectcontroller chart semantic object navigation</sub> | [`Z2UI5_CL_SMPS_APP_479`](src/02/z2ui5_cl_smps_app_479.clas.abap) |
 | classic FilterBar variants<br>no service needed - the data is ABAP<br><sub>filterbar filtergroupitem smartvariantmanagement classic filter variant</sub> | [`Z2UI5_CL_SMPS_APP_493`](src/02/z2ui5_cl_smps_app_493.clas.abap) |
 
