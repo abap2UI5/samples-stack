@@ -306,7 +306,7 @@
       "package": "src/02",
       "technology": "Smart Controls",
       "title": "SmartField in a SmartForm",
-      "summary": "one product read from the service - every field, its label and its type come from the metadata - GWSAMPLE_BASIC",
+      "summary": "the price of one product read from the service - its label and its type come from the metadata - GWSAMPLE_BASIC",
       "keywords": [
         "smartform",
         "smartfield",
@@ -327,7 +327,7 @@
       "package": "src/02",
       "technology": "Smart Controls",
       "title": "SmartForm, editable toggle",
-      "summary": "the same form with a switch between display and edit - GWSAMPLE_BASIC",
+      "summary": "a form of product and supplier fields with a switch between display and edit - what is typed is not saved - GWSAMPLE_BASIC",
       "keywords": [
         "smartform",
         "smartfield",
@@ -834,7 +834,7 @@
       "package": "src/07",
       "technology": "AMC/APC",
       "title": "Websocket — News Feed",
-      "summary": "connect, publish, list the active connections - no JavaScript",
+      "summary": "connect, publish, count the active connections - no JavaScript",
       "keywords": [
         "websocket",
         "apc",
@@ -1195,7 +1195,7 @@
       "package": "src/12",
       "technology": "RAP Actions & Permissions",
       "title": "RAP Actions — Validate on Change with a Determine Action",
-      "summary": "A determine action runs the validation of the business object while the user types - the quantity is checked on every change, and nothing is saved until Save",
+      "summary": "A determine action runs the validation of the business object before the save - the quantity is checked on every change, and nothing is saved until Save",
       "keywords": [
         "rap",
         "eml",

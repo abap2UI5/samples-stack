@@ -27,7 +27,7 @@
 "! the installation's in front at runtime. The namespace rename (npm run
 "! rename) rewrites references but never a literal, so a literal
 "! Z2UI5_CL_SMPS_APP_315 would look up the ORIGINAL class in a renamed
-"! installation - and .github/scripts/rename.mjs refuses it.
+"! installation - and scripts/rename.mjs refuses it.
 "!
 "! So the list is complete no matter what is on the system: what is there
 "! opens, what is missing says so in its Status column and keeps its Open
@@ -260,13 +260,13 @@ CLASS z2ui5_cl_smps_app_000 DEFINITION PUBLIC.
   PRIVATE SECTION.
 
     " The url of a sample, built here rather than borrowed. The overview ships
-    " on every generated package branch while src/00 travels only with the two
+    " on every generated package branch while src/00 travels only with the
     " packages that name it in .github/packages.json, so calling
-    " z2ui5_cl_smps_context left seven of the nine branches with an overview
+    " z2ui5_cl_smps_context would leave every other branch with an overview
     " that does not activate. The framework has the same helper, but in its
     " vendored utility package (src/00/03) - not released API, "renamed and
     " restructured without notice", and the linter says so. Which leaves
-    " carrying it: forty lines, and the class owes nothing to anyone.
+    " carrying it: three short methods, and the class owes nothing to anyone.
     TYPES:
       BEGIN OF ty_s_param,
         n TYPE string,
@@ -333,8 +333,8 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
         " pressed - so the press asks first. The box raises its onclose event
         " with the button as the first argument.
         client->message_box_display(
-            text    = `This deletes the demo data of the RAP packages - every travel and every draft, of every user - ` &&
-                      `and creates the demo set again.`
+            text    = `This deletes the demo data of the RAP packages - every travel, every draft and every request ` &&
+                      `that is not approved, of every user - and creates the demo set again.`
             type    = `confirm`
             title   = `Regenerate Demo Data`
             onclose = cs_backend_event-confirmed ).
@@ -366,11 +366,14 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
         IF text IS INITIAL.
           text = `No demo data on this system - none of the RAP packages is installed`.
         ENDIF.
-        client->message_toast_display( text ).
+        " a box, not a toast: up to three answers, and one of them may say what
+        " a business object refused - that must not be gone after three seconds
+        client->message_box_display( text  = text
+                                     title = `Regenerate Demo Data` ).
 
       WHEN cs_backend_event-install.
 
-        " a header icon whose repository is not on this system - anchor class,
+        " a header icon whose repository is not on this system - the icon's id,
         " GitHub URL and repository name travel as the event arguments
         install_display( anchor = client->get_event_arg( )
                          href   = client->get_event_arg( 2 )
@@ -381,8 +384,16 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
         " a header button whose target overview app is on this system - the
         " class travels as the event argument and is resolved here, for the
         " same reason the samples are (see the class documentation)
+        " it comes back from the browser, so only the overview apps this header
+        " offers are created - never whatever name a request carries
+        DATA(classname) = to_upper( client->get_event_arg( ) ).
+        IF classname <> to_upper( own_prefix( ) && cs_overview-samples )
+            AND classname <> to_upper( own_prefix( ) && cs_overview-samples_old )
+            AND classname <> to_upper( own_prefix( ) && cs_overview-controls )
+            AND classname <> to_upper( own_prefix( ) && cs_overview-controls_old ).
+          RETURN.
+        ENDIF.
         TRY.
-            DATA(classname) = to_upper( client->get_event_arg( ) ).
             CREATE OBJECT li_app TYPE (classname).
             client->nav_app_call( li_app ).
 
@@ -449,7 +460,7 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
 
     render_package( page    = page
                     title   = `04 - RAP with Draft`
-                    hint    = `Z2UI5_R_SMPS_TRD - start at 06, it carries the trick the other three reuse`
+                    hint    = `Z2UI5_R_SMPS_TRD - start at 006, it carries the trick the other four reuse`
                     branch  = `04-rap-draft`
                     samples = t_draft
                     items   = client->_bind( t_draft ) ).
@@ -561,12 +572,12 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
     DATA(right) = bar->ele( `contentRight` ).
 
     " this repository's own action first - it fills the tables the RAP samples
-    " read, and it is hidden outright when neither RAP package is installed
+    " read, and it is hidden outright when no package with demo data is installed
     right->tag( `Button`
         )->a( n = `text`    v = `Regenerate Demo Data`
         )->a( n = `icon`    v = `sap-icon://refresh`
         " it deletes before it creates - say so before the press, not after
-        )->a( n = `tooltip` v = `Deletes the demo data of the RAP packages, drafts included, and creates it again`
+        )->a( n = `tooltip` v = `Deletes the demo data of the RAP packages, drafts and requests included, and creates it again`
         )->a( n = `type`    v = `Transparent`
         )->a( n = `visible` b = demo_data_installed
         )->a( n = `press`   v = client->_event( cs_backend_event-regenerate ) ).
@@ -692,9 +703,8 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
     " coloured sap.m.ButtonType values (Critical, Neutral, ...) are 1.73+ - and
     " the colour is what separates the active entries from the ONE inactive
     " one, the overview you are already in. Everything else is active, whether
-    " its repository is on this system or not. The class name doubles as the
-    " icon id, so install_display( ) can anchor its popover to the icon pressed
-    " the wider begin margin is what sets a new group of the row apart - a
+    " its repository is on this system or not.
+    " The wider begin margin is what sets a new group of the row apart - a
     " margin rather than a separator control, see render_header( )
     DATA(css_class) = COND string( WHEN group_start = abap_true
                                    THEN `sapUiMediumMarginBegin sapUiTinyMarginEnd`
@@ -711,8 +721,12 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
     " IconColor and press="" is not a handler, so the three optional ones are
     " added only when they carry something. The documentation and GitHub
     " entries have no class, and the entry you are standing on has no press.
-    IF app IS NOT INITIAL.
-      toolbar->a( n = `id` t = app ).
+    " The id is what install_display( ) anchors its popover to. It is CLASS as
+    " cs_overview spells it, without the prefix: in an installation renamed
+    " into a namespace the full name is /abc/cl_smp_app_000, and UI5 refuses an
+    " id with a slash - the whole overview would not open
+    IF class IS NOT INITIAL.
+      toolbar->a( n = `id` t = class ).
     ENDIF.
 
     IF color IS NOT INITIAL.
@@ -741,7 +755,7 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
                         " where to get it (install_display), instead of
                         " dropping the user on GitHub without a word
                         ELSE client->_event( val   = cs_backend_event-install
-                                             t_arg = VALUE #( ( app )
+                                             t_arg = VALUE #( ( class )
                                                               ( href )
                                                               ( name ) ) ) ) ).
     ENDIF.
@@ -990,11 +1004,11 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
                    classname = `CL_SMPS_APP_319` ) INTO TABLE t_smart.
     INSERT sample( no        = `475`
                    title     = `SmartField inside a SmartForm`
-                   detail    = `one product read from the service - every field, its label and its type come from the metadata - GWSAMPLE_BASIC`
+                   detail    = `the price of one product read from the service - its label and its type come from the metadata - GWSAMPLE_BASIC`
                    classname = `CL_SMPS_APP_475` ) INTO TABLE t_smart.
     INSERT sample( no        = `476`
                    title     = `SmartForm, display/edit toggle`
-                   detail    = `the same form with a switch between display and edit - GWSAMPLE_BASIC`
+                   detail    = `a form of product and supplier fields with a switch between display and edit - what is typed is not saved - GWSAMPLE_BASIC`
                    classname = `CL_SMPS_APP_476` ) INTO TABLE t_smart.
     INSERT sample( no        = `477`
                    title     = `SmartFilterBar driving a SmartTable`
@@ -1091,7 +1105,7 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
 
     INSERT sample( no        = `489`
                    title     = `A news feed over WebSocket`
-                   detail    = `connect, publish, list the active connections - no JavaScript`
+                   detail    = `connect, publish, count the active connections - no JavaScript`
                    classname = `CL_SMPS_APP_489` ) INTO TABLE t_websocket.
 
     INSERT sample( no        = `487`
@@ -1156,7 +1170,7 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
                    classname = `CL_SMPS_APP_018` ) INTO TABLE t_actions.
     INSERT sample( no        = `019`
                    title     = `Validate on change with a determine action`
-                   detail    = `A determine action runs the validation of the business object while the user types - the quantity is checked on every change, and nothing is saved until Save`
+                   detail    = `A determine action runs the validation of the business object before the save - the quantity is checked on every change, and nothing is saved until Save`
                    classname = `CL_SMPS_APP_019` ) INTO TABLE t_actions.
     INSERT sample( no        = `020`
                    title     = `One business object, two contracts`
@@ -1271,6 +1285,13 @@ CLASS z2ui5_cl_smps_app_000 IMPLEMENTATION.
       lv_packed = replace( val  = lv_packed
                            sub  = `%26`
                            with = `&`
+                           occ  = 0 ).
+      " the encoding of the wrapper itself, and last: a blank inside it came
+      " as `%2520` and is `%20` in a plain query, and a `%253D` is the value's
+      " own `%3D`, never a separator
+      lv_packed = replace( val  = lv_packed
+                           sub  = `%25`
+                           with = `%`
                            occ  = 0 ).
       lv_search = lv_packed.
       IF lv_rest IS NOT INITIAL.
