@@ -7,14 +7,9 @@ CLASS /z2ui5/cl_smps_app_314 DEFINITION PUBLIC.
 
     TYPES:
       BEGIN OF ty_s_row,
-        count      TYPE i,
-        value      TYPE string,
-        descr      TYPE string,
-        icon       TYPE string,
-        info       TYPE string,
-        checkbox   TYPE abap_bool,
-        percentage TYPE p LENGTH 5 DECIMALS 2,
-        valuecolor TYPE string,
+        value TYPE string,
+        info  TYPE string,
+        descr TYPE string,
       END OF ty_s_row.
     DATA t_tab TYPE STANDARD TABLE OF ty_s_row WITH DEFAULT KEY.
 
@@ -40,13 +35,12 @@ CLASS /z2ui5/cl_smps_app_314 IMPLEMENTATION.
     IF client->check_on_init( ) IS NOT INITIAL.
 
       DO 10 TIMES.
-        ls_row-count = sy-index.
         ls_row-value = `red`.
+        ls_row-info = |row { sy-index }|.
         ls_row-descr = `this is a description`.
-        ls_row-checkbox = abap_true.
-        ls_row-valuecolor = `Good`.
         INSERT ls_row INTO TABLE t_tab.
       ENDDO.
+      mv_val = `input value with http model`.
       view_display( ).
     ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
@@ -77,10 +71,10 @@ CLASS /z2ui5/cl_smps_app_314 IMPLEMENTATION.
         )->a( n = `enabled`     b = abap_false
         )->a( n = `value`       v = `{device>/resize/width}` ).
 
-    mv_val = `input value with http model`.
     page->tag( `Input`
-        )->a( n = `value` v = client->_bind( val                  = mv_val
-                                     switch_default_model = abap_true ) ).
+        )->a( n = `description` v = `http model`
+        )->a( n = `value`       v = client->_bind( val                  = mv_val
+                                                   switch_default_model = abap_true ) ).
 
     tab = page->ele( `Table`
         )->a( n = `items` v = client->_bind( val                  = t_tab

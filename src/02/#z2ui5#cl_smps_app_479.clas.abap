@@ -6,16 +6,17 @@ CLASS /z2ui5/cl_smps_app_479 DEFINITION PUBLIC.
     INTERFACES /z2ui5/if_app.
 
   PROTECTED SECTION.
-    " THIS PATH IS A PLACEHOLDER AND MUST BE REPLACED - the app shows an empty
-    " chart until it points at a real service.
+    " THE PATH AND THE ENTITY SET ARE PLACEHOLDERS AND BOTH MUST BE REPLACED - the
+    " app shows an empty chart until they name a real service and one of its sets.
     " Unlike the other smart control demos, a SmartChart cannot fall back to the
     " Gateway demo service GWSAMPLE_BASIC: it needs an ANALYTICAL OData V2
     " service - properties marked sap:aggregation-role dimension/measure plus the
     " UI.Chart annotation the chart layout comes from. No such service is part of
     " any standard system, so there is no honest default to ship here; enter the
-    " analytical service of your system, with an entity set carrying the
-    " dimensions and measures the view expects.
+    " analytical service of your system and its entity set that carries the
+    " dimensions and measures.
     CONSTANTS c_odata_service TYPE string VALUE `/sap/opu/odata/sap/<YOUR_ANALYTICAL_SERVICE>/`.
+    CONSTANTS c_entity_set    TYPE string VALUE `Products`.
 
     DATA client TYPE REF TO /z2ui5/if_client.
 
@@ -35,10 +36,13 @@ CLASS /z2ui5/cl_smps_app_479 IMPLEMENTATION.
       view_display( ).
     ELSEIF client->check_on_event( `NAV_TARGETS_OBTAINED` ) IS NOT INITIAL.
       " The tutorial answers this event by composing the navigation popover
-      " imperatively (oParameters.show( ) with LinkData entries and a SimpleForm of
-      " Title/Image/Text). That is frontend construction of controls, which a thin
-      " frontend does not express - the wire stays, and the popover keeps the
-      " content the SemanticObjectController derives from the annotations itself.
+      " imperatively, with links and a form of its own. That is frontend
+      " construction of controls, which a thin frontend does not express - the
+      " wire stays, and the popover keeps its default content.
+      "
+      " It opens at all only because the SmartChart opens it by itself: on a
+      " plain SmartLink, whoever registers this event has to call the show
+      " function it carries, so the same wire there would keep the popover shut
       client->message_toast_display( `Navigation targets obtained` ).
 
     ELSEIF client->check_on_event( `NAVIGATE` ) IS NOT INITIAL.
@@ -76,11 +80,13 @@ CLASS /z2ui5/cl_smps_app_479 IMPLEMENTATION.
             )->a( n = `navButtonPress` v = client->_event_nav_app_leave( ) ).
 
     " The chart, its dimensions/measures and the personalization dialog are all
-    " metadata-driven; the SemanticObjectController turns the annotated Category
-    " dimension into a navigation popover and reports its two events back here.
+    " metadata-driven. Selecting a data point whose dimension is annotated with a
+    " semantic object enables the chart's navigation button; its popover lists the
+    " targets the SAP Fiori launchpad knows for that object, and the
+    " SemanticObjectController reports the two events back here.
     page->ele( n = `SmartChart` ns = `smartChart`
         )->a( n = `enableAutoBinding`       b = abap_true
-        )->a( n = `entitySet`               v = `Products`
+        )->a( n = `entitySet`               v = c_entity_set
         )->a( n = `useVariantManagement`    b = abap_true
         )->a( n = `persistencyKey`          v = `SmartChart_Explored`
         )->a( n = `useChartPersonalisation` b = abap_true

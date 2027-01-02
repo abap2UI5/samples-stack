@@ -12,11 +12,16 @@
 "! and key are one row of Z2UI5_T_SAI (Z2UI5_CL_SMPS_LLM_FACTORY).
 "!
 "! The API key is WRITE-ONLY on this screen: it is never read back into the
-"! view model, so it never reaches a browser after it was typed. Leave it
+"! view model, so it never reaches a browser after it was typed, and a typed
+"! key is forgotten at the end of the request that used it (a test, a save).
+"! The stored key is used only for the provider, destination and request
+"! path it was saved with - another target asks for the key again. Leave it
 "! empty when the destination or a gateway in front of the provider adds the
 "! header - that is the better place for a secret than a table, which
-"! anybody with a data browser can read. And restrict who may start this
-"! class (ICF node, role): any user who reaches it can change the setup.
+"! anybody with a data browser can read. And put an AUTHORITY-CHECK at the
+"! top of main( ) before anybody but you can reach this class: whoever
+"! starts it can change the setup for everybody, and an ICF node or a role
+"! cannot protect one class - the browser names the class to start.
 CLASS /z2ui5/cl_smps_app_013 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -48,10 +53,20 @@ CLASS /z2ui5/cl_smps_app_013 DEFINITION PUBLIC.
     METHODS model_init.
 
     "! the configuration as the form describes it - the stored key unless a
-    "! new one was typed or the stored one is to be removed
+    "! new one was typed or the stored one is to be removed. The stored key
+    "! goes only where it was saved for: with another provider, destination
+    "! or request path in the form it has to be typed again.
     METHODS config_from_form
       RETURNING
-        VALUE(result) TYPE /z2ui5/cl_smps_llm_factory=>ty_s_config.
+        VALUE(result) TYPE /z2ui5/cl_smps_llm_factory=>ty_s_config
+      RAISING
+        /z2ui5/cx_smps_llm.
+
+    "! forgets the typed key once the request used it, and answers the
+    "! sentence that says so - empty when no key was typed
+    METHODS key_forget
+      RETURNING
+        VALUE(result) TYPE string.
 
     METHODS on_save.
     METHODS on_test.
@@ -134,11 +149,13 @@ CLASS /z2ui5/cl_smps_app_013 IMPLEMENTATION.
         )->a( n = `text` v = `Destination`
         )->tag( `Input`
             )->a( n = `value`       v = client->_bind( destination )
+            )->a( n = `maxLength`   v = `100`
             )->a( n = `placeholder` v = `SM59 destination, BTP destination or intelligent scenario`
         )->tag( `Label`
             )->a( n = `text` v = `Model`
         )->tag( `Input`
             )->a( n = `value`       v = client->_bind( model )
+            )->a( n = `maxLength`   v = `100`
             )->a( n = `placeholder` v = `the model id exactly as your provider spells it - empty for ISLM`
         )->tag( `Label`
             )->a( n = `text` v = `Max Tokens`
@@ -149,6 +166,7 @@ CLASS /z2ui5/cl_smps_app_013 IMPLEMENTATION.
             )->a( n = `text` v = `Request Path`
         )->tag( `Input`
             )->a( n = `value`       v = client->_bind( uri_path )
+            )->a( n = `maxLength`   v = `255`
             )->a( n = `placeholder` v = `empty for /v1/messages or /v1/chat/completions`
         )->tag( `Label`
             )->a( n = `text` v = `API Key`
@@ -215,7 +233,7 @@ CLASS /z2ui5/cl_smps_app_013 IMPLEMENTATION.
         client->message_toast_display( `Settings saved` ).
 
       CATCH /z2ui5/cx_smps_llm INTO error.
-        result_text    = error->get_text( ).
+        result_text    = condense( |{ error->get_text( ) } { key_forget( ) }| ).
         result_type    = `Error`.
         result_visible = abap_true.
     ENDTRY.
@@ -247,6 +265,7 @@ CLASS /z2ui5/cl_smps_app_013 IMPLEMENTATION.
         result_type = `Error`.
     ENDTRY.
 
+    result_text    = condense( |{ result_text } { key_forget( ) }| ).
     result_visible = abap_true.
 
   ENDMETHOD.
@@ -267,9 +286,40 @@ CLASS /z2ui5/cl_smps_app_013 IMPLEMENTATION.
 
     IF api_key IS NOT INITIAL.
       result-api_key = condense( api_key ).
+      " the column of Z2UI5_T_SAI ends there, and the save would cut the rest
+      " off without a word: a key that passed the test fails in the samples.
+      " No maxLength on the field - it cuts a pasted key just as silently
+      IF strlen( result-api_key ) > 255.
+        /z2ui5/cx_smps_llm=>raise( |The key has { strlen( result-api_key ) } characters, at most 255 can be stored. | &&
+                                  |Let the destination or a gateway add a longer one.| ).
+      ENDIF.
     ELSEIF key_remove = abap_true.
       CLEAR result-api_key.
+    ELSEIF stored-api_key IS NOT INITIAL
+       AND ( result-provider    <> stored-provider
+          OR result-destination <> stored-destination
+          OR result-uri_path    <> stored-uri_path ).
+      " Test Connection sends the key wherever the form points. Without this
+      " check, whoever reaches this screen could name another destination
+      " and have the stored key delivered there - without ever seeing it.
+      /z2ui5/cx_smps_llm=>raise( `The stored key was saved for another provider, destination or request path. ` &&
+                                `Type the key again, or tick "Remove the stored key".` ).
     ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD key_forget.
+
+    " every attribute of the app goes into the abap2UI5 draft at the end of
+    " the roundtrip and the bound ones back to the browser. A typed key is
+    " needed for this one request only, so it does not outlive it.
+    IF api_key IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    CLEAR api_key.
+    result = `The key you typed was not kept - type it again before you save.`.
 
   ENDMETHOD.
 

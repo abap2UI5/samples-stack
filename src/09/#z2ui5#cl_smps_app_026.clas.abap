@@ -231,6 +231,13 @@ CLASS /z2ui5/cl_smps_app_026 IMPLEMENTATION.
     DATA temp1 LIKE LINE OF temp5.
     DATA temp2 LIKE LINE OF temp5.
 
+    " without a semantic object the frontend asks nothing and LINKS_READ
+    " never arrives - the press would look dead
+    IF semantic_object IS INITIAL.
+      client->message_box_display( text = `Fill the semantic object first` type = `error` ).
+      RETURN.
+    ENDIF.
+
     " the pressed link and its row - the popover opens next to the link
     " once the launchpad has answered, in the roundtrip of LINKS_READ
     anchor = client->get_event_arg( ).

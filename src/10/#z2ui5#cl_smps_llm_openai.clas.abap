@@ -52,6 +52,16 @@ CLASS /z2ui5/cl_smps_llm_openai DEFINITION PUBLIC
     DATA max_tokens TYPE i.
     DATA path TYPE string.
 
+    "! What a response that is no answer says: the message of its error
+    "! object, or without one - a proxy's or a gateway's page, not the
+    "! provider's answer - the start of it. That says what it is; the whole of
+    "! it does not belong in the message strip of whoever asked.
+    METHODS error_text
+      IMPORTING
+        body          TYPE string
+      RETURNING
+        VALUE(result) TYPE string.
+
 ENDCLASS.
 
 
@@ -85,11 +95,8 @@ CLASS /z2ui5/cl_smps_llm_openai IMPLEMENTATION.
       DATA temp4 TYPE /z2ui5/if_smps_llm_http=>ty_t_header.
       DATA temp5 LIKE LINE OF temp4.
     DATA response TYPE /z2ui5/if_smps_llm_http=>ty_s_response.
-      DATA temp6 TYPE string_table.
-      DATA error TYPE string.
-      DATA temp8 TYPE string.
-    DATA temp9 TYPE string_table.
-      DATA temp11 TYPE string_table.
+    DATA temp6 TYPE string_table.
+      DATA temp8 TYPE string_table.
       DATA finish_reason TYPE string.
 
     IF system IS NOT INITIAL.
@@ -129,32 +136,48 @@ CLASS /z2ui5/cl_smps_llm_openai IMPLEMENTATION.
                                  body     = body ).
 
     IF response-status <> 200.
-      CLEAR temp6.
-      INSERT `error` INTO TABLE temp6.
-      INSERT `message` INTO TABLE temp6.
-      error = /z2ui5/cl_smps_llm_json=>get_string( json = response-body
-                                                        path = temp6 ).
-      IF error IS INITIAL.
-        temp8 = response-body.
-      ELSE.
-        temp8 = error.
-      ENDIF.
-      /z2ui5/cx_smps_llm=>raise( |Chat Completions, HTTP { response-status }: { temp8 }| ).
+      /z2ui5/cx_smps_llm=>raise( |Chat Completions, HTTP { response-status }: { error_text( response-body ) }| ).
     ENDIF.
 
-    CLEAR temp9.
-    INSERT `choices` INTO TABLE temp9.
-    INSERT `message` INTO TABLE temp9.
-    INSERT `content` INTO TABLE temp9.
+    CLEAR temp6.
+    INSERT `choices` INTO TABLE temp6.
+    INSERT `message` INTO TABLE temp6.
+    INSERT `content` INTO TABLE temp6.
     result = /z2ui5/cl_smps_llm_json=>get_string( json = response-body
-                                                 path = temp9 ).
+                                                 path = temp6 ).
 
     IF result IS INITIAL.
-      CLEAR temp11.
-      INSERT `finish_reason` INTO TABLE temp11.
+      CLEAR temp8.
+      INSERT `finish_reason` INTO TABLE temp8.
       finish_reason = /z2ui5/cl_smps_llm_json=>get_string( json = response-body
-                                                                path = temp11 ).
-      /z2ui5/cx_smps_llm=>raise( |The model returned no text (finish_reason { finish_reason }) - raise Max Tokens in the settings| ).
+                                                                path = temp8 ).
+      IF finish_reason = `length`.
+        /z2ui5/cx_smps_llm=>raise( `The model returned no text: the token limit ran out first - raise Max Tokens in the settings` ).
+      ENDIF.
+      " every answer of the API names a reason - a 200 without one is none: a
+      " login page, a wrong path, an error a gateway sent with a 200
+      IF finish_reason IS INITIAL.
+        /z2ui5/cx_smps_llm=>raise( |Chat Completions, HTTP 200 without an answer: { error_text( response-body ) }| ).
+      ENDIF.
+      " anything else - a refusal, a content filter - is no matter of the
+      " limit, and the advice above would send the reader the wrong way
+      /z2ui5/cx_smps_llm=>raise( |The model returned no text (finish_reason { finish_reason })| ).
+    ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD error_text.
+
+    DATA temp10 TYPE string_table.
+    CLEAR temp10.
+    INSERT `error` INTO TABLE temp10.
+    INSERT `message` INTO TABLE temp10.
+    result = /z2ui5/cl_smps_llm_json=>get_string( json = body
+                                                 path = temp10 ).
+    IF result IS INITIAL.
+      result = substring( val = body
+                          len = nmin( val1 = strlen( body ) val2 = 300 ) ).
     ENDIF.
 
   ENDMETHOD.

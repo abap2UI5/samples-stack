@@ -79,11 +79,15 @@ CLASS /z2ui5/cl_smps_llm_json DEFINITION PUBLIC
       CHANGING
         pos  TYPE i.
 
-    "! The character of a \uXXXX escape. Only the ASCII range is decoded:
-    "! decoding beyond it needs a codepage API, and those differ between the
-    "! two stacks (cl_abap_conv_codepage on ABAP Cloud, cl_abap_conv_in_ce
-    "! on 7.40). The providers send non-ASCII text as UTF-8, not escaped, so
-    "! in practice the escape only carries control and markup characters.
+    "! The character of a \uXXXX escape. OpenAI-compatible servers often
+    "! escape everything beyond ASCII - an umlaut arrives as \u00fc, an
+    "! emoji as two escapes, one per UTF-16 half, which is how an ABAP string
+    "! holds it too. The codepage APIs differ between the two stacks, so the
+    "! code is written into the bytes of a character, control_code( ) the
+    "! other way round.
+    "! @parameter hex    | the four hex digits behind the \u
+    "! @parameter result | the character, the escape as it came when it is
+    "!                     none a screen can show
     CLASS-METHODS unicode_decode
       IMPORTING
         hex           TYPE string
@@ -169,7 +173,7 @@ CLASS /z2ui5/cl_smps_llm_json IMPLEMENTATION.
     DATA pos TYPE i.
     DATA level TYPE i.
       DATA char TYPE string.
-      DATA temp3 LIKE sy-subrc.
+      DATA temp9 LIKE sy-subrc.
       FIELD-SYMBOLS <temp1> LIKE LINE OF path.
       DATA temp2 LIKE sy-tabix.
     length = strlen( json ).
@@ -197,8 +201,8 @@ CLASS /z2ui5/cl_smps_llm_json IMPLEMENTATION.
       ENDIF.
 
       READ TABLE path INDEX level TRANSPORTING NO FIELDS.
-      temp3 = sy-subrc.
-      IF NOT ( NOT temp3 = 0 ).
+      temp9 = sy-subrc.
+      IF NOT ( NOT temp9 = 0 ).
         temp2 = sy-tabix.
         READ TABLE path INDEX level ASSIGNING <temp1>.
         sy-tabix = temp2.
@@ -206,7 +210,7 @@ CLASS /z2ui5/cl_smps_llm_json IMPLEMENTATION.
           ASSERT 1 = 0.
         ENDIF.
       ENDIF.
-      IF NOT temp3 = 0 OR token <> <temp1>.
+      IF NOT temp9 = 0 OR token <> <temp1>.
         CONTINUE.
       ENDIF.
 
@@ -307,11 +311,14 @@ CLASS /z2ui5/cl_smps_llm_json IMPLEMENTATION.
 
     DATA code_x TYPE x LENGTH 2.
     DATA code TYPE i.
+    DATA probe TYPE i.
+    DATA single TYPE c LENGTH 1.
+    FIELD-SYMBOLS <bytes> TYPE x.
 
     " hex digits only - anything else is not an escape this method can read,
     " and it is kept as it came
+    result = |\\u{ hex }|.
     IF hex CN `0123456789abcdefABCDEF`.
-      result = |\\u{ hex }|.
       RETURN.
     ENDIF.
 
@@ -326,9 +333,21 @@ CLASS /z2ui5/cl_smps_llm_json IMPLEMENTATION.
       result = |\t|.
     ELSEIF code >= 32 AND code <= 126.
       result = substring( val = printable off = code - 32 len = 1 ).
-    ELSE.
-      " outside ASCII: kept as written, see the method documentation
-      result = |\\u{ hex }|.
+    ELSEIF code > 126.
+      " beyond ASCII: the code goes into the bytes of a character, in the
+      " byte order of the platform - with the low byte first, the bytes of a
+      " capital A read 4100 instead of 0041
+      single = `A`.
+      ASSIGN single TO <bytes> CASTING.
+      IF <bytes> IS NOT ASSIGNED OR xstrlen( <bytes> ) <> 2.
+        RETURN.
+      ENDIF.
+      probe = <bytes>.
+      IF probe <> 65.
+        code = code MOD 256 * 256 + code DIV 256.
+      ENDIF.
+      <bytes> = code.
+      result = single.
     ENDIF.
 
   ENDMETHOD.

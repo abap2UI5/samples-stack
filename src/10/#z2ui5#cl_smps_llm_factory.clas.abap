@@ -64,7 +64,7 @@ CLASS /z2ui5/cl_smps_llm_factory DEFINITION PUBLIC
         VALUE(result) TYPE ty_s_config.
 
     "! Saves the configuration; the database commit is the one that ends the
-    "! request.
+    "! request. A value longer than its column is refused, not cut off.
     CLASS-METHODS config_save
       IMPORTING
         config TYPE ty_s_config
@@ -146,6 +146,8 @@ CLASS /z2ui5/cl_smps_llm_factory IMPLEMENTATION.
 
     DATA temp1 TYPE /z2ui5/t_sai.
     DATA row LIKE temp1.
+    DATA temp2 TYPE string.
+    DATA too_long LIKE temp2.
     CLEAR temp1.
     temp1-id = config_id.
     temp1-provider = config-provider.
@@ -156,6 +158,25 @@ CLASS /z2ui5/cl_smps_llm_factory IMPLEMENTATION.
     temp1-api_key = config-api_key.
     row = temp1.
 
+    " the columns are shorter than the strings of the form, and the move above
+    " cuts without a word: a token of 1,000 characters would pass the
+    " connection test, be saved as its first 255 and fail from then on
+    IF row-api_key <> config-api_key.
+      temp2 = `API key`.
+    ELSEIF row-destination <> config-destination.
+      temp2 = `destination`.
+    ELSEIF row-model <> config-model.
+      temp2 = `model`.
+    ELSEIF row-uri_path <> config-uri_path.
+      temp2 = `request path`.
+    ELSE.
+      CLEAR temp2.
+    ENDIF.
+    too_long = temp2.
+    IF too_long IS NOT INITIAL.
+      /z2ui5/cx_smps_llm=>raise( |Not saved: the { too_long } is longer than its column in the configuration table.| ).
+    ENDIF.
+
     MODIFY /z2ui5/t_sai FROM row.
     IF sy-subrc <> 0.
       /z2ui5/cx_smps_llm=>raise( `The configuration could not be saved.` ).
@@ -165,17 +186,17 @@ CLASS /z2ui5/cl_smps_llm_factory IMPLEMENTATION.
 
 
   METHOD config_check.
-      DATA temp2 TYPE string.
+      DATA temp3 TYPE string.
 
     IF config-provider IS INITIAL.
       result = `No language model is configured on this system yet.`.
     ELSEIF config-destination IS INITIAL.
       IF config-provider = cs_provider-islm.
-        temp2 = `The intelligent scenario is missing.`.
+        temp3 = `The intelligent scenario is missing.`.
       ELSE.
-        temp2 = `The destination is missing.`.
+        temp3 = `The destination is missing.`.
       ENDIF.
-      result = temp2.
+      result = temp3.
     ELSEIF config-model IS INITIAL AND config-provider <> cs_provider-islm.
       " the ABAP AI SDK takes the model from the intelligent scenario - the
       " two HTTP providers have nowhere else to take it from
@@ -190,8 +211,8 @@ CLASS /z2ui5/cl_smps_llm_factory IMPLEMENTATION.
     DATA http TYPE REF TO /z2ui5/if_smps_llm_http.
 
     DATA missing TYPE string.
-    DATA temp3 TYPE i.
-    DATA max_tokens LIKE temp3.
+    DATA temp4 TYPE i.
+    DATA max_tokens LIKE temp4.
           DATA islm TYPE string.
           DATA islm_error TYPE REF TO cx_sy_create_object_error.
     DATA transport TYPE string.
@@ -202,11 +223,11 @@ CLASS /z2ui5/cl_smps_llm_factory IMPLEMENTATION.
     ENDIF.
 
     IF config-max_tokens > 0.
-      temp3 = config-max_tokens.
+      temp4 = config-max_tokens.
     ELSE.
-      temp3 = default_max_tokens.
+      temp4 = default_max_tokens.
     ENDIF.
-    max_tokens = temp3.
+    max_tokens = temp4.
 
     IF config-provider = cs_provider-islm.
       TRY.
@@ -271,10 +292,10 @@ CLASS /z2ui5/cl_smps_llm_factory IMPLEMENTATION.
 
     " the referenced type of a typed reference is this class under the name
     " the installation gives it - a literal would keep Z2UI5_ through a rename
-    DATA temp4 TYPE REF TO cl_abap_refdescr.
+    DATA temp5 TYPE REF TO cl_abap_refdescr.
     DATA own TYPE string.
-    temp4 ?= cl_abap_typedescr=>describe_by_data( factory ).
-    own = temp4->get_referenced_type( )->get_relative_name( ).
+    temp5 ?= cl_abap_typedescr=>describe_by_data( factory ).
+    own = temp5->get_referenced_type( )->get_relative_name( ).
     result = substring_before( val = own sub = `CL_SMPS_LLM_FACTORY` ) && val.
 
   ENDMETHOD.

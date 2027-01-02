@@ -64,6 +64,9 @@ CLASS /z2ui5/cl_smps_app_485 IMPLEMENTATION.
           " would undo an "End session" on every navigation
           set_session_stateful( client = client stateful = session_is_stateful ).
           initialize_view( client ).
+          " read anew: an app restored from its draft starts in a session of
+          " its own, and the text it was saved with is about the old one
+          update_lock_counter( ).
         ELSEIF client->check_on_event( ) IS NOT INITIAL.
           TRY.
               on_event( client ).
@@ -84,8 +87,9 @@ CLASS /z2ui5/cl_smps_app_485 IMPLEMENTATION.
 
 
   METHOD on_event.
-        DATA locks_before TYPE i.
         DATA temp4 TYPE string.
+        DATA locks_before TYPE i.
+        DATA temp5 TYPE string.
 
     CASE client->get_event( ).
       WHEN `BACK`.
@@ -93,7 +97,14 @@ CLASS /z2ui5/cl_smps_app_485 IMPLEMENTATION.
         client->nav_app_leave( ).
       WHEN `LOCK`.
         lcl_locking=>acquire_lock( ).
-        client->message_toast_display( `Lock acquired. Press 'Refresh lock status'` ).
+        " without a stateful session the lock does not reach the next click:
+        " the session that holds it ends with this roundtrip
+        IF session_is_stateful = abap_true.
+          temp4 = `Lock acquired. Press 'Refresh lock status'`.
+        ELSE.
+          temp4 = `Lock acquired, but it ends with this roundtrip - start the session again first`.
+        ENDIF.
+        client->message_toast_display( temp4 ).
       WHEN `END_SESSION`.
         set_session_stateful( client = client stateful = abap_false ).
       WHEN `START_SESSION`.
@@ -107,13 +118,13 @@ CLASS /z2ui5/cl_smps_app_485 IMPLEMENTATION.
         ROLLBACK WORK.
         update_lock_counter( ).
         IF locks_before > 0 AND lock_counter = 0.
-          temp4 = `ROLLBACK WORK done, the lock is released`.
+          temp5 = `ROLLBACK WORK done, the lock is released`.
         ELSEIF lock_counter > 0.
-          temp4 = `ROLLBACK WORK done, the lock is still held`.
+          temp5 = `ROLLBACK WORK done, the lock is still held`.
         ELSE.
-          temp4 = `ROLLBACK WORK done, there was no lock to release`.
+          temp5 = `ROLLBACK WORK done, there was no lock to release`.
         ENDIF.
-        client->message_toast_display( temp4 ).
+        client->message_toast_display( temp5 ).
     ENDCASE.
 
   ENDMETHOD.
@@ -213,18 +224,18 @@ CLASS /z2ui5/cl_smps_app_485 IMPLEMENTATION.
 
 
   METHOD update_lock_counter.
-    DATA temp5 TYPE string.
+    DATA temp6 TYPE string.
 
     " the counter belongs to the ONE lock entry of this sample: every Lock
     " the session presses again on the key it already holds counts it up,
     " SM12 still shows a single entry
     lock_counter = lcl_locking=>get_lock_counter( ).
     IF lock_counter = 0.
-      temp5 = |No lock on { lcl_locking=>lock_key } in SM12|.
+      temp6 = |No lock on { lcl_locking=>lock_key } in SM12|.
     ELSE.
-      temp5 = |SM12 holds the lock on { lcl_locking=>lock_key } - requested { lock_counter } time(s)|.
+      temp6 = |SM12 holds the lock on { lcl_locking=>lock_key } - requested { lock_counter } time(s)|.
     ENDIF.
-    lock_text = temp5.
+    lock_text = temp6.
 
   ENDMETHOD.
 

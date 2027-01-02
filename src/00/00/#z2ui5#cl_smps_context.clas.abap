@@ -30,7 +30,7 @@ CLASS /z2ui5/cl_smps_context DEFINITION PUBLIC FINAL CREATE PRIVATE.
       END OF cs_status.
 
     CONSTANTS:
-      "! The sap.m.ValueState names, so every ObjectStatus in this
+      "! The sap.ui.core.ValueState names, so every ObjectStatus in this
       "! repository agrees on a state.
       BEGIN OF cs_ui5_msg_type,
         e TYPE string VALUE `Error` ##NO_TEXT,

@@ -50,6 +50,16 @@ CLASS /z2ui5/cl_smps_llm_claude DEFINITION PUBLIC
     DATA max_tokens TYPE i.
     DATA path TYPE string.
 
+    "! What a response that is no answer says: the message of its error
+    "! object, or without one - a proxy's or a gateway's page, not the
+    "! provider's answer - the start of it. That says what it is; the whole of
+    "! it does not belong in the message strip of whoever asked.
+    METHODS error_text
+      IMPORTING
+        body          TYPE string
+      RETURNING
+        VALUE(result) TYPE string.
+
 ENDCLASS.
 
 
@@ -85,11 +95,8 @@ CLASS /z2ui5/cl_smps_llm_claude IMPLEMENTATION.
     DATA temp5 LIKE LINE OF temp4.
       DATA temp6 TYPE /z2ui5/if_smps_llm_http=>ty_s_header.
     DATA response TYPE /z2ui5/if_smps_llm_http=>ty_s_response.
-      DATA temp7 TYPE string_table.
-      DATA error TYPE string.
-      DATA temp9 TYPE string.
-    DATA temp10 TYPE string_table.
-      DATA temp12 TYPE string_table.
+    DATA temp7 TYPE string_table.
+      DATA temp9 TYPE string_table.
       DATA stop_reason TYPE string.
     LOOP AT messages INTO message.
       IF list IS NOT INITIAL.
@@ -130,33 +137,49 @@ CLASS /z2ui5/cl_smps_llm_claude IMPLEMENTATION.
                                  body     = body ).
 
     IF response-status <> 200.
-      CLEAR temp7.
-      INSERT `error` INTO TABLE temp7.
-      INSERT `message` INTO TABLE temp7.
-      error = /z2ui5/cl_smps_llm_json=>get_string( json = response-body
-                                                        path = temp7 ).
-      IF error IS INITIAL.
-        temp9 = response-body.
-      ELSE.
-        temp9 = error.
-      ENDIF.
-      /z2ui5/cx_smps_llm=>raise( |Messages API, HTTP { response-status }: { temp9 }| ).
+      /z2ui5/cx_smps_llm=>raise( |Messages API, HTTP { response-status }: { error_text( response-body ) }| ).
     ENDIF.
 
-    CLEAR temp10.
-    INSERT `content` INTO TABLE temp10.
-    INSERT `text` INTO TABLE temp10.
+    CLEAR temp7.
+    INSERT `content` INTO TABLE temp7.
+    INSERT `text` INTO TABLE temp7.
     result = /z2ui5/cl_smps_llm_json=>get_string( json = response-body
-                                                 path = temp10 ).
+                                                 path = temp7 ).
 
-    " a 200 without a text block: the token limit ran out first - with
+    " a 200 without a text block: mostly the token limit ran out first - with
     " thinking on, before the model wrote a single word of its answer
     IF result IS INITIAL.
-      CLEAR temp12.
-      INSERT `stop_reason` INTO TABLE temp12.
+      CLEAR temp9.
+      INSERT `stop_reason` INTO TABLE temp9.
       stop_reason = /z2ui5/cl_smps_llm_json=>get_string( json = response-body
-                                                              path = temp12 ).
-      /z2ui5/cx_smps_llm=>raise( |The model returned no text (stop_reason { stop_reason }) - raise Max Tokens in the settings| ).
+                                                              path = temp9 ).
+      IF stop_reason = `max_tokens`.
+        /z2ui5/cx_smps_llm=>raise( `The model returned no text: the token limit ran out first - raise Max Tokens in the settings` ).
+      ENDIF.
+      " every answer of the API names a reason - a 200 without one is none: a
+      " login page, a wrong path, an error a gateway sent with a 200
+      IF stop_reason IS INITIAL.
+        /z2ui5/cx_smps_llm=>raise( |Messages API, HTTP 200 without an answer: { error_text( response-body ) }| ).
+      ENDIF.
+      " anything else - a refusal, a content filter - is no matter of the
+      " limit, and the advice above would send the reader the wrong way
+      /z2ui5/cx_smps_llm=>raise( |The model returned no text (stop_reason { stop_reason })| ).
+    ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD error_text.
+
+    DATA temp11 TYPE string_table.
+    CLEAR temp11.
+    INSERT `error` INTO TABLE temp11.
+    INSERT `message` INTO TABLE temp11.
+    result = /z2ui5/cl_smps_llm_json=>get_string( json = body
+                                                 path = temp11 ).
+    IF result IS INITIAL.
+      result = substring( val = body
+                          len = nmin( val1 = strlen( body ) val2 = 300 ) ).
     ENDIF.
 
   ENDMETHOD.

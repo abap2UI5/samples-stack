@@ -72,7 +72,7 @@ CLASS /z2ui5/cl_smps_app_482 IMPLEMENTATION.
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form`
             )->tag( `Label`
-                )->a( n = `text` v = ``
+                )->a( n = `text` v = `Title`
             )->tag( `Input`
                 )->a( n = `value` v = client->_bind( title )
             )->tag( `Label`

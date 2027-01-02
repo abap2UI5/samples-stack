@@ -3,7 +3,7 @@
 "! <p class="shorttext synchronized">AI / LLM - Summarize a Table with AI</p>
 "! Business data in a table, a question above it, and one button that sends
 "! the rows to a language model as context. The answer lands in a panel
-"! under the table. Same interface as the chat (Z2UI5_IF_SMPS_LLM), same
+"! between the two. Same interface as the chat (Z2UI5_IF_SMPS_LLM), same
 "! settings (Z2UI5_CL_SMPS_APP_013) - only the prompt is different.
 "!
 "! Its counterpart without a model is Z2UI5_CL_SMP_APP_541 in
@@ -21,7 +21,8 @@
 "!     key the model cannot do anything with, CHANGED_BY is a user name -
 "!     personal data does not leave the system for a summary of revenue.
 "!   - DATA STAYS DATA: the rows sit between two data tags, every cell is
-"!     cleaned of the separator and of line breaks, and the system prompt
+"!     cleaned of the separator, of line breaks and of angle brackets (a
+"!     cell must not be able to write the closing tag), and the system prompt
 "!     tells the model that nothing between the tags is an instruction.
 "!
 "! What it needs: a configured provider. Without one the table shows, the
@@ -246,6 +247,12 @@ CLASS /z2ui5/cl_smps_app_015 IMPLEMENTATION.
         IF configured = abap_false OR busy = abap_true.
           RETURN.
         ENDIF.
+        " the system prompt only says what the rows are - without a question
+        " the model would be paid to guess what is wanted of them
+        IF condense( question ) = ``.
+          client->message_toast_display( `Say first what the model should look at.` ).
+          RETURN.
+        ENDIF.
         " the request goes out in a SECOND roundtrip - this one only puts
         " the panel into its busy state, so the press shows at once - the X
         " keeps the global busy overlay down, so that panel stays visible
@@ -326,9 +333,10 @@ CLASS /z2ui5/cl_smps_app_015 IMPLEMENTATION.
   METHOD cell.
 
     " a semicolon would shift every column after it, a line break would
-    " start a row of its own - and either one is all a cell needs to escape
-    " the shape the system prompt describes
-    result = translate( val = condense( val ) from = |;\n\r\t| to = `,   ` ).
+    " start a row of its own, and an angle bracket could write the closing
+    " data tag from inside a cell - any one of them is all a cell needs to
+    " escape the shape the system prompt describes
+    result = translate( val = condense( val ) from = |;\n\r\t<>| to = `,   ()` ).
 
   ENDMETHOD.
 
