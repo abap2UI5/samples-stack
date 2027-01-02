@@ -53,7 +53,8 @@ Then start `?app_start=z2ui5_cl_smps_app_013` and fill in:
   and that counts against it, so a limit that is too small returns no text at
   all — the samples then say so instead of showing an empty answer.
 - **Request Path** — empty for `/v1/messages` and `/v1/chat/completions`. Fill it
-  for a compatible server that lives elsewhere (Azure OpenAI is one).
+  for a compatible server that lives elsewhere (Azure OpenAI is one: its v1 API,
+  `/openai/v1/chat/completions`, takes the key as a Bearer token).
 - **API Key** — sent as `x-api-key` (Anthropic) or `Authorization: Bearer`
   (OpenAI-compatible). See below before you type one.
 
@@ -75,8 +76,9 @@ an API-key header. So the key has two possible homes:
 2. **The configuration row.** The settings screen is write-only for it: a stored
    key is never sent back to a browser. It is still a plain table field, readable
    by anybody with a data browser — so restrict access to `Z2UI5_T_SAI`, and
-   restrict who may start `Z2UI5_CL_SMPS_APP_013`, because any user who reaches
-   it can change where your prompts go.
+   put an `AUTHORITY-CHECK` at the top of `main( )` in `Z2UI5_CL_SMPS_APP_013`,
+   because any user who reaches it can change where your prompts go. The ICF node
+   cannot do that for you: it serves every app, and the URL names the class.
 
 ## The samples
 

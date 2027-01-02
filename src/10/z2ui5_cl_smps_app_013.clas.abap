@@ -18,8 +18,10 @@
 "! path it was saved with - another target asks for the key again. Leave it
 "! empty when the destination or a gateway in front of the provider adds the
 "! header - that is the better place for a secret than a table, which
-"! anybody with a data browser can read. And restrict who may start this
-"! class (ICF node, role): any user who reaches it can change the setup.
+"! anybody with a data browser can read. And put an AUTHORITY-CHECK at the
+"! top of main( ) before anybody but you can reach this class: whoever
+"! starts it can change the setup for everybody, and an ICF node or a role
+"! cannot protect one class - the browser names the class to start.
 CLASS z2ui5_cl_smps_app_013 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -144,11 +146,13 @@ CLASS z2ui5_cl_smps_app_013 IMPLEMENTATION.
         )->a( n = `text` v = `Destination`
         )->tag( `Input`
             )->a( n = `value`       v = client->_bind( destination )
+            )->a( n = `maxLength`   v = `100`
             )->a( n = `placeholder` v = `SM59 destination, BTP destination or intelligent scenario`
         )->tag( `Label`
             )->a( n = `text` v = `Model`
         )->tag( `Input`
             )->a( n = `value`       v = client->_bind( model )
+            )->a( n = `maxLength`   v = `100`
             )->a( n = `placeholder` v = `the model id exactly as your provider spells it - empty for ISLM`
         )->tag( `Label`
             )->a( n = `text` v = `Max Tokens`
@@ -159,6 +163,7 @@ CLASS z2ui5_cl_smps_app_013 IMPLEMENTATION.
             )->a( n = `text` v = `Request Path`
         )->tag( `Input`
             )->a( n = `value`       v = client->_bind( uri_path )
+            )->a( n = `maxLength`   v = `255`
             )->a( n = `placeholder` v = `empty for /v1/messages or /v1/chat/completions`
         )->tag( `Label`
             )->a( n = `text` v = `API Key`
@@ -267,6 +272,13 @@ CLASS z2ui5_cl_smps_app_013 IMPLEMENTATION.
 
     IF api_key IS NOT INITIAL.
       result-api_key = condense( api_key ).
+      " the column of Z2UI5_T_SAI ends there, and the save would cut the rest
+      " off without a word: a key that passed the test fails in the samples.
+      " No maxLength on the field - it cuts a pasted key just as silently
+      IF strlen( result-api_key ) > 255.
+        z2ui5_cx_smps_llm=>raise( |The key has { strlen( result-api_key ) } characters, at most 255 can be stored. | &&
+                                  |Let the destination or a gateway add a longer one.| ).
+      ENDIF.
     ELSEIF key_remove = abap_true.
       CLEAR result-api_key.
     ELSEIF stored-api_key IS NOT INITIAL

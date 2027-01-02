@@ -3,7 +3,7 @@
 "! <p class="shorttext synchronized">AI / LLM - Summarize a Table with AI</p>
 "! Business data in a table, a question above it, and one button that sends
 "! the rows to a language model as context. The answer lands in a panel
-"! under the table. Same interface as the chat (Z2UI5_IF_SMPS_LLM), same
+"! between the two. Same interface as the chat (Z2UI5_IF_SMPS_LLM), same
 "! settings (Z2UI5_CL_SMPS_APP_013) - only the prompt is different.
 "!
 "! Its counterpart without a model is Z2UI5_CL_SMP_APP_541 in
@@ -239,6 +239,12 @@ CLASS z2ui5_cl_smps_app_015 IMPLEMENTATION.
 
       WHEN `SUMMARIZE`.
         IF configured = abap_false OR busy = abap_true.
+          RETURN.
+        ENDIF.
+        " the system prompt only says what the rows are - without a question
+        " the model would be paid to guess what is wanted of them
+        IF condense( question ) = ``.
+          client->message_toast_display( `Say first what the model should look at.` ).
           RETURN.
         ENDIF.
         " the request goes out in a SECOND roundtrip - this one only puts

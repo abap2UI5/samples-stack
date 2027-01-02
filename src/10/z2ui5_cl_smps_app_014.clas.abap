@@ -143,19 +143,26 @@ CLASS z2ui5_cl_smps_app_014 IMPLEMENTATION.
     DATA(content) = page->ele( `VBox`
         )->a( n = `class` v = `sapUiSmallMarginBeginEnd` ).
 
-    content->tag( `Input`
-        )->a( n = `value`       v = client->_bind( system_prompt )
-        )->a( n = `placeholder` v = `Optional system prompt - how the assistant should behave`
-        )->a( n = `class`       v = `sapUiSmallMarginBottom` ).
+    content->tag( `Label`
+        )->a( n = `text`     v = `System Prompt`
+        )->a( n = `labelFor` v = `system_prompt`
+        )->tag( `Input`
+            )->a( n = `id`          v = `system_prompt`
+            )->a( n = `value`       v = client->_bind( system_prompt )
+            )->a( n = `placeholder` v = `Optional - how the assistant should behave`
+            )->a( n = `class`       v = `sapUiSmallMarginBottom` ).
 
     " the typed text leaves the browser as the event argument - the
-    " FeedInput clears itself after post, so its value is not bound
+    " FeedInput clears itself after post, so its value is not bound. It is
+    " read from the CONTROL ($source): the value PARAMETER of post went
+    " through an HTML sanitizer, which turns a & b into a &amp; b and cuts
+    " IF a<b THEN off after the a - the model would answer another question
     content->tag( `FeedInput`
         )->a( n = `placeholder` v = `Ask the language model something...`
         )->a( n = `icon`        v = `sap-icon://customer`
         )->a( n = `enabled`     v = |\{= ${ client->_bind( configured ) } && !${ client->_bind( busy ) } \}|
         )->a( n = `post`        v = client->_event( val = `POST`
-                                                    arg = `${$parameters>/value}` ) ).
+                                                    arg = `${$source>/value}` ) ).
 
     content->ele( `List`
         )->a( n = `items`              v = client->_bind( t_feed )
