@@ -4,6 +4,7 @@ name: publish-702
 # without the packages that have no 7.02 form (.github/abaplint/abap_702.jsonc
 # names them and says why) - scripts/check-702.mjs --in-place on this fresh
 # checkout. Force-pushed on every push to main; never commit to 702 by hand.
+# A manual run does the same from main and is skipped on any other branch.
 
 on:
   push:
@@ -19,6 +20,9 @@ concurrency:
 
 jobs:
   publish-702:
+    # a dispatch runs on the branch it is started from, and the push below is
+    # a force-push: only main may become 702, and never from a fork
+    if: github.ref == 'refs/heads/main' && github.repository == 'abap2UI5/samples-stack'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
