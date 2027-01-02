@@ -77,6 +77,13 @@ delivers (`data:<mime>;base64,<payload>`) with
 reverse: `READ ENTITIES` with the content, encoded to base64 again, and the
 `download_b64_file` frontend action saves it in the browser.
 
+The download goes out as `application/octet-stream`, whatever was uploaded: the
+action refuses a data URL with an active MIME type, `text/xml` among them. It
+also refuses a file name a browser would open as active content (`.html`,
+`.svg`, `.hta`, `.mht` …). Such a file is stored, listed and deleted like any
+other, but its Download button does nothing but write a line to the browser
+console.
+
 ## How big can a file be?
 
 The limit is the same as for Fiori Elements. It comes from the transport, and

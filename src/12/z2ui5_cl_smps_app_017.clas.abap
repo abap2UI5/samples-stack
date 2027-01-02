@@ -105,8 +105,8 @@ CLASS z2ui5_cl_smps_app_017 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
-    " the expression binding decides per row: the permission, or - with the
-    " switch on - always true
+    " the buttons are bound per row to the permission, or - with the switch
+    " on - always enabled
     DATA(enabled) = COND string( WHEN ignore_permissions = abap_true THEN `true` ).
 
     DATA(table) = page->ele( `Table`

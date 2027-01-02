@@ -61,6 +61,12 @@ CLASS z2ui5_cl_smps_app_005 DEFINITION PUBLIC.
     METHODS popup_create_display.
     METHODS data_read.
 
+    "! the message box for a MODIFY that came back with FAILED
+    METHODS failure_display
+      IMPORTING
+        failed   TYPE any
+        reported TYPE any.
+
     METHODS data_save
       RETURNING
         VALUE(result) TYPE abap_bool.
@@ -173,7 +179,8 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
                     )->a( n = `text`  v = `{OVERALL_STATUS}`
                 )->end(
                 )->tag( `Input`
-                    )->a( n = `value` v = `{DESCRIPTION}`
+                    )->a( n = `maxLength` v = `60`
+                    )->a( n = `value`     v = `{DESCRIPTION}`
                 )->ele( `HBox`
                     )->tag( `Button`
                         )->a( n = `press`   v = client->_event( val = `SAVE` arg = `${TRAVEL_ID}` )
@@ -258,6 +265,18 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
         RETURN.
     ENDTRY.
 
+    " a DatePicker hands over what was typed even when it is no date, and the
+    " move into a date field checks nothing: `abc` sorts behind every date, so
+    " as end date it gets past the comparison in validateDates. The day number
+    " of a text that is no date is 0. An empty date is left to validateDates
+    LOOP AT VALUE string_table( ( s_create-begin_date ) ( s_create-end_date ) ) INTO DATA(date) WHERE table_line IS NOT INITIAL.
+      IF CONV i( CONV d( date ) ) = 0.
+        client->message_box_display( text = |'{ date }' is not a date|
+                                     type = `error` ).
+        RETURN.
+      ENDIF.
+    ENDLOOP.
+
     MODIFY ENTITIES OF z2ui5_r_smps_trv
       ENTITY travel
         CREATE FIELDS ( agencyid customerid begindate enddate bookingfee currencycode description )
@@ -276,7 +295,8 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
     IF s_failed-travel IS NOT INITIAL.
 
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      failure_display( failed   = s_failed-travel
+                       reported = s_reported-travel ).
       RETURN.
 
     ENDIF.
@@ -321,14 +341,16 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
     IF s_failed-travel IS NOT INITIAL.
 
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      failure_display( failed   = s_failed-travel
+                       reported = s_reported-travel ).
       RETURN.
 
     ENDIF.
 
     IF data_save( ).
 
-      data_read( ).
+      " the list is not read again: the row shows what was just saved, and a
+      " read would throw away what is typed but not saved in the other rows
       client->message_toast_display( |Travel { travel_id } updated| ).
 
     ENDIF.
@@ -349,7 +371,8 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
     IF s_failed-travel IS NOT INITIAL.
 
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      failure_display( failed   = s_failed-travel
+                       reported = s_reported-travel ).
       RETURN.
 
     ENDIF.
@@ -377,7 +400,8 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
     IF s_failed-travel IS NOT INITIAL.
 
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      failure_display( failed   = s_failed-travel
+                       reported = s_reported-travel ).
       RETURN.
 
     ENDIF.
@@ -405,7 +429,8 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
     IF s_failed-travel IS NOT INITIAL.
 
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      failure_display( failed   = s_failed-travel
+                       reported = s_reported-travel ).
       RETURN.
 
     ENDIF.
@@ -447,6 +472,20 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD failure_display.
+
+    " REPORTED has the messages of the business object. A travel somebody else
+    " deleted since the list was read carries none - the reason, entity not
+    " found, is in FAILED alone, and the message box reads that one as well
+    IF reported IS INITIAL.
+      client->message_box_display( text = failed type = `error` ).
+    ELSE.
+      client->message_box_display( text = reported type = `error` ).
+    ENDIF.
+
+  ENDMETHOD.
+
+
   METHOD data_save.
 
     COMMIT ENTITIES RESPONSE OF z2ui5_r_smps_trv
@@ -466,6 +505,8 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
 
   METHOD popup_create_display.
 
+    " maxLength is the length of the field behind each input: the form works
+    " with strings, and the move into the shorter field cuts without a word
     DATA(popup) = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `FragmentDefinition` ns = `core`
             )->a( n = `xmlns`      v = `sap.m`
@@ -481,11 +522,13 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
             )->tag( `Label`
                 )->a( n = `text` v = `Agency ID`
             )->tag( `Input`
+                )->a( n = `maxLength`   v = `6`
                 )->a( n = `placeholder` v = `e.g. 70001`
                 )->a( n = `value`       v = client->_bind( s_create-agency_id )
             )->tag( `Label`
                 )->a( n = `text` v = `Customer ID`
             )->tag( `Input`
+                )->a( n = `maxLength`   v = `6`
                 )->a( n = `placeholder` v = `e.g. 1`
                 )->a( n = `value`       v = client->_bind( s_create-customer_id )
             )->tag( `Label`
@@ -506,11 +549,13 @@ CLASS z2ui5_cl_smps_app_005 IMPLEMENTATION.
             )->tag( `Label`
                 )->a( n = `text` v = `Currency`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_create-currency )
+                )->a( n = `maxLength` v = `5`
+                )->a( n = `value`     v = client->_bind( s_create-currency )
             )->tag( `Label`
                 )->a( n = `text` v = `Description`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_create-description ) ).
+                )->a( n = `maxLength` v = `60`
+                )->a( n = `value`     v = client->_bind( s_create-description ) ).
 
     dialog->ele( `beginButton`
         )->tag( `Button`

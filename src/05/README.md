@@ -93,26 +93,39 @@ RAISE ENTITY EVENT z2ui5_r_smps_tck~StatusChanged
 
 ## Who listens
 
-A separate class, [`Z2UI5_CL_SMPS_EVT_TCK`](01/z2ui5_cl_smps_evt_tck.clas.locals_imp.abap),
-inheriting from `CL_ABAP_BEHAVIOR_EVENT_HANDLER`. It subscribes per event, receives
-the instances as a table, and writes them into the log:
+A separate class, [`Z2UI5_CL_SMPS_EVT_TCK`](01/z2ui5_cl_smps_evt_tck.clas.abap),
+declared `FOR EVENTS OF` the business object and otherwise empty. The work is in a
+[local class](01/z2ui5_cl_smps_evt_tck.clas.locals_imp.abap) of it that inherits from
+`CL_ABAP_BEHAVIOR_EVENT_HANDLER`: it subscribes per event, receives the instances as a
+table, and writes them into the log:
 
 ```abap
-METHODS on_ticket_created FOR ENTITY EVENT
-  ticketcreated FOR ticket~TicketCreated.
+" the global class
+CLASS z2ui5_cl_smps_evt_tck DEFINITION
+  PUBLIC
+  FOR EVENTS OF z2ui5_r_smps_tck.
+ENDCLASS.
 
-METHODS on_status_changed FOR ENTITY EVENT
-  statuschanged FOR ticket~StatusChanged.
+" its local handler class
+CLASS lhe_ticket DEFINITION INHERITING FROM cl_abap_behavior_event_handler.
+  PRIVATE SECTION.
+    METHODS on_ticket_created FOR ENTITY EVENT
+      ticketcreated FOR ticket~TicketCreated.
+
+    METHODS on_status_changed FOR ENTITY EVENT
+      statuschanged FOR ticket~StatusChanged.
+ENDCLASS.
 ```
 
 `ticket` is the entity's alias from the behavior definition (`alias Ticket`) —
 name the entity by it, not by `z2ui5_r_smps_tck`, or the extended check reports
 that the alias should be used instead.
 
-Nothing registers this class anywhere — the `FOR ENTITY EVENT` declaration *is* the
-subscription. Add a second handler and it runs too; delete this one and the BO
-still works. That is the property worth taking away: consumers come and go without
-the business object changing a line.
+Nothing registers this class anywhere — the two declarations, `FOR EVENTS OF` on the
+global class and `FOR ENTITY EVENT` on the method, *are* the subscription. Add a
+second handler and it runs too; delete this one and the BO still works. That is the
+property worth taking away: consumers come and go without the business object changing
+a line.
 
 ## What is in the package
 
@@ -135,12 +148,15 @@ abap2UI5.
 
 Publishing the binding in ADT regenerates its authorization default values (`SUSH`);
 they are not part of the repository, so the first publish creates them fresh.
+The sample checks no authorization of its own, neither in the behavior pool nor
+with a DCL: whoever may call the service reads and changes every ticket.
 
 ## One note on the checks
 
-`RAISE ENTITY EVENT` and `FOR ENTITY EVENT` are beyond the abaplint parser, so the
-parser errors this package reports are about the linter, not about the code: it
-activates fine in an ABAP system.
+`CLASS … FOR EVENTS OF` is 7.58 syntax, and abaplint runs below that release here
+(7.57 on `main`), so it cannot parse the event handler class. `abaplint.jsonc` lists
+the two source files of that class under `noIssues`: a green run says nothing about
+them. Everything else in the package is linted.
 
 **On ABAP Cloud, one open question.** The released-API check
 (`npm run check:released-api`) reports the two data elements

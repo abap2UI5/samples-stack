@@ -70,7 +70,8 @@ CLASS z2ui5_cl_smps_app_003 IMPLEMENTATION.
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
             )->a( n = `navButtonPress` v = client->_event_nav_app_leave( )
             )->ele( `Table`
-                )->a( n = `items` v = client->_bind( t_travels ) ).
+                )->a( n = `items`      v = client->_bind( t_travels )
+                )->a( n = `noDataText` v = `No travels yet - press Regenerate Demo Data in the overview` ).
 
     table->ele( `headerToolbar`
         )->ele( `Toolbar`
@@ -102,7 +103,8 @@ CLASS z2ui5_cl_smps_app_003 IMPLEMENTATION.
                 )->tag( `Text`
                     )->a( n = `text` v = `{CUSTOMER_ID}`
                 )->tag( `Input`
-                    )->a( n = `value` v = `{DESCRIPTION}`
+                    )->a( n = `maxLength` v = `60`
+                    )->a( n = `value`     v = `{DESCRIPTION}`
                 )->tag( `Button`
                     )->a( n = `press` v = client->_event( val = `UPDATE`
                                             arg = `${TRAVEL_ID}` )
@@ -158,7 +160,13 @@ CLASS z2ui5_cl_smps_app_003 IMPLEMENTATION.
     IF s_failed-travel IS NOT INITIAL.
 
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      " a travel somebody else deleted since the list was read carries
+      " no message, REPORTED stays empty - the reason is in FAILED alone
+      IF s_reported-travel IS INITIAL.
+        client->message_box_display( text = s_failed-travel type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-travel type = `error` ).
+      ENDIF.
       RETURN.
 
     ENDIF.
@@ -175,7 +183,8 @@ CLASS z2ui5_cl_smps_app_003 IMPLEMENTATION.
 
     ENDIF.
 
-    data_read( ).
+    " the list is not read again: the row shows what was just saved, and a
+    " read would throw away what is typed but not saved in the other rows
     client->message_toast_display( |Travel { travel_id } updated| ).
 
   ENDMETHOD.

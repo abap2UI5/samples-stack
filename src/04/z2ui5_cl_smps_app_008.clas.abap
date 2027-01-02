@@ -112,7 +112,8 @@ CLASS z2ui5_cl_smps_app_008 IMPLEMENTATION.
                 )->tag( `Text`
                     )->a( n = `text` v = `{TRAVEL_ID}`
                 )->tag( `Input`
-                    )->a( n = `value` v = `{DESCRIPTION}`
+                    )->a( n = `value`     v = `{DESCRIPTION}`
+                    )->a( n = `maxLength` v = `60`
                 )->tag( `Button`
                     )->a( n = `press` v = client->_event( val = `SAVE`
                                             arg = `${TRAVEL_UUID}` )
@@ -149,7 +150,13 @@ CLASS z2ui5_cl_smps_app_008 IMPLEMENTATION.
     IF s_failed-travel IS NOT INITIAL.
 
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      IF s_reported-travel IS INITIAL.
+        " a draft that is gone carries no message - the reason, entity not
+        " found, is in FAILED alone, and the message box reads that as well
+        client->message_box_display( text = s_failed-travel type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-travel type = `error` ).
+      ENDIF.
       RETURN.
 
     ENDIF.
@@ -170,7 +177,8 @@ CLASS z2ui5_cl_smps_app_008 IMPLEMENTATION.
 
     ENDIF.
 
-    data_read( ).
+    " no data_read( ) here: the row shows what was just saved, and a fresh
+    " list would throw away what the user typed into the other rows
     client->message_toast_display( |Draft of travel { s_draft-travel_id } saved - it survives a logoff| ).
 
   ENDMETHOD.

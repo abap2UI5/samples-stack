@@ -138,7 +138,7 @@ CLASS z2ui5_cl_smps_app_032 IMPLEMENTATION.
         )->end(
         )->ele( `Column`
             )->tag( `Text`
-                )->a( n = `text` v = `Last Changed`
+                )->a( n = `text` v = `Last Changed (UTC)`
         )->end(
         )->ele( `Column`
             )->tag( `Text`
@@ -258,9 +258,14 @@ CLASS z2ui5_cl_smps_app_032 IMPLEMENTATION.
       REPORTED DATA(s_reported).
 
     IF s_failed-travel IS NOT INITIAL.
-      " locked by someone who is saving right now, or gone
+      " locked by someone who is saving right now, or gone - a deleted travel
+      " carries no message, REPORTED is empty and the reason is in FAILED alone
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      IF s_reported-travel IS INITIAL.
+        client->message_box_display( text = s_failed-travel type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-travel type = `error` ).
+      ENDIF.
       RETURN.
     ENDIF.
 
@@ -339,6 +344,8 @@ CLASS z2ui5_cl_smps_app_032 IMPLEMENTATION.
 
   METHOD popup_edit_display.
 
+    " maxLength is the length of the field behind each input: the form works
+    " with strings, and the move into the shorter field cuts without a word
     DATA(popup) = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `FragmentDefinition` ns = `core`
             )->a( n = `xmlns`      v = `sap.m`
@@ -358,11 +365,13 @@ CLASS z2ui5_cl_smps_app_032 IMPLEMENTATION.
             )->tag( `Label`
                 )->a( n = `text` v = `Currency`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_edit-currency )
+                )->a( n = `maxLength` v = `5`
+                )->a( n = `value`     v = client->_bind( s_edit-currency )
             )->tag( `Label`
                 )->a( n = `text` v = `Description`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_edit-description ) ).
+                )->a( n = `maxLength` v = `60`
+                )->a( n = `value`     v = client->_bind( s_edit-description ) ).
 
     dialog->ele( `buttons`
         )->tag( `Button`

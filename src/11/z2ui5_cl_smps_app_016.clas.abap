@@ -113,6 +113,7 @@ CLASS z2ui5_cl_smps_app_016 IMPLEMENTATION.
                 )->a( n = `text` v = `Description`
             )->tag( `Input`
                 )->a( n = `placeholder` v = `optional - stored with the file`
+                )->a( n = `maxLength`   v = `60`
                 )->a( n = `value`       v = client->_bind( description )
             )->tag( `Label`
                 )->a( n = `text` v = `File`
@@ -155,7 +156,7 @@ CLASS z2ui5_cl_smps_app_016 IMPLEMENTATION.
         )->end(
         )->ele( `Column`
             )->tag( `Text`
-                )->a( n = `text` v = `Created`
+                )->a( n = `text` v = `Created (UTC)`
         )->end(
         )->ele( `Column`
             )->tag( `Text`
@@ -280,7 +281,7 @@ CLASS z2ui5_cl_smps_app_016 IMPLEMENTATION.
 
     READ ENTITIES OF z2ui5_r_smps_fil
       ENTITY file
-        FIELDS ( filename mimetype content )
+        FIELDS ( filename content )
         WITH VALUE #( ( fileuuid = file_uuid ) )
       RESULT DATA(t_result).
 
@@ -291,11 +292,14 @@ CLASS z2ui5_cl_smps_app_016 IMPLEMENTATION.
     ENDIF.
 
     " the same road back: the content becomes a data URL again, and the
-    " download_b64_file frontend action saves it under its name
+    " download_b64_file frontend action saves it under its name. The MIME type
+    " is the generic one on purpose: the frontend refuses a data URL with an
+    " active type such as text/xml, and the name decides what the saved file
+    " is. A file NAMED .html or .svg it refuses all the same - see the README
     DATA(s_file) = t_result[ 1 ].
     client->follow_up_action(
         val   = client->cs_event-download_b64_file
-        t_arg = VALUE #( ( |data:{ s_file-mimetype };base64,{ cl_web_http_utility=>encode_x_base64( s_file-content ) }| )
+        t_arg = VALUE #( ( |data:application/octet-stream;base64,{ cl_web_http_utility=>encode_x_base64( s_file-content ) }| )
                          ( |{ s_file-filename }| ) ) ).
 
   ENDMETHOD.
@@ -314,7 +318,13 @@ CLASS z2ui5_cl_smps_app_016 IMPLEMENTATION.
     IF s_failed-file IS NOT INITIAL.
 
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-file type = `error` ).
+      " a file deleted in another tab may be refused without a message - then
+      " only FAILED says why
+      IF s_reported-file IS INITIAL.
+        client->message_box_display( text = s_failed type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-file type = `error` ).
+      ENDIF.
       RETURN.
 
     ENDIF.

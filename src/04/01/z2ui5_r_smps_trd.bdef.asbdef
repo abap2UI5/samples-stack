@@ -1,7 +1,8 @@
-// Draft enabled managed business object. with draft plus draft table is
-// all it takes - the runtime then offers the four draft actions Edit, Activate,
-// Discard and Resume plus the determine action Prepare, which the abap2UI5 app
-// z2ui5_cl_smps_app_010 calls with EML exactly like a Fiori Elements app would.
+// Draft enabled managed business object. What draft adds to the definition:
+// with draft, a draft table, a total etag, and the draft actions declared
+// below. The runtime implements them - Edit, Activate, Discard and Resume are
+// what the abap2UI5 app z2ui5_cl_smps_app_010 calls with EML, and Prepare is
+// run by Activate.
 managed implementation in class z2ui5_cl_smps_bp_trd unique;
 strict ( 1 );
 with draft;

@@ -1,9 +1,10 @@
 " @keywords rap eml action parameter abstract entity factory action default function popup create copy reject
 " @summary Actions with a parameter - a default function proposes a new request, a static factory action creates it, a factory action copies one, and reject asks for its reason in a popup
 "! <p class="shorttext synchronized">RAP Actions - Parameters, Factory Actions, Defaults</p>
-"! Four ways into the business object z2ui5_r_smps_req that all carry a
+"! Three actions of the business object z2ui5_r_smps_req that carry a
 "! PARAMETER - an abstract entity, filled in a popup and handed over in
-"! %param:
+"! %param - and the default function that proposes what the first popup
+"! opens with:
 "!
 "!     " the default function proposes the values of a new request
 "!     READ ENTITIES OF z2ui5_r_smps_req
@@ -314,7 +315,13 @@ CLASS z2ui5_cl_smps_app_018 IMPLEMENTATION.
 
     IF s_failed-request IS NOT INITIAL.
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-request type = `error` ).
+      " the business object itself may refuse without a message - then only
+      " FAILED says why
+      IF s_reported-request IS INITIAL.
+        client->message_box_display( text = s_failed type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-request type = `error` ).
+      ENDIF.
       RETURN.
     ENDIF.
 
@@ -342,7 +349,13 @@ CLASS z2ui5_cl_smps_app_018 IMPLEMENTATION.
 
     IF s_failed-request IS NOT INITIAL.
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-request type = `error` ).
+      " a decided request is refused by the feature control, before the handler
+      " runs and can write a message - then only FAILED says why
+      IF s_reported-request IS INITIAL.
+        client->message_box_display( text = s_failed type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-request type = `error` ).
+      ENDIF.
       RETURN.
     ENDIF.
 
@@ -420,13 +433,17 @@ CLASS z2ui5_cl_smps_app_018 IMPLEMENTATION.
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form` ).
 
+    " maxLength is the length of the field in the abstract entity: the popup
+    " edits strings, and the move into the shorter field would cut a longer
+    " text without a word
     CASE popup_mode.
 
       WHEN cs_mode-create.
         content->tag( `Label`
             )->a( n = `text` v = `Title`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_popup-title )
+                )->a( n = `value`     v = client->_bind( s_popup-title )
+                )->a( n = `maxLength` v = `60`
             )->tag( `Label`
                 )->a( n = `text` v = `Quantity`
             )->tag( `StepInput`
@@ -451,7 +468,8 @@ CLASS z2ui5_cl_smps_app_018 IMPLEMENTATION.
         content->tag( `Label`
             )->a( n = `text` v = `Title of the copy`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_popup-title ) ).
+                )->a( n = `value`     v = client->_bind( s_popup-title )
+                )->a( n = `maxLength` v = `60` ).
 
       WHEN cs_mode-reject.
         content->tag( `Label`
@@ -459,7 +477,8 @@ CLASS z2ui5_cl_smps_app_018 IMPLEMENTATION.
             )->tag( `TextArea`
                 )->a( n = `value`       v = client->_bind( s_popup-reason )
                 )->a( n = `placeholder` v = `required - the business object refuses an empty one`
-                )->a( n = `rows`        v = `3` ).
+                )->a( n = `rows`        v = `3`
+                )->a( n = `maxLength`   v = `255` ).
 
     ENDCASE.
 

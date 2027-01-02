@@ -39,7 +39,7 @@ etag master LastChangedAt
   validation validateQuantity on save { create; update; field Quantity; }
 
   // runs the validation NOW, without saving - the caller gets its messages
-  // in REPORTED while the user is still typing
+  // in REPORTED while the user is still editing
   determine action checkRequest { validation validateQuantity; }
 
   action ( features : instance ) approve result [1] $self;

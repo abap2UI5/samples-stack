@@ -11,9 +11,13 @@ ENDCLASS.
 CLASS lhc_ticket IMPLEMENTATION.
 
   METHOD get_global_authorizations.
+
+    " the sample deliberately grants everything - a real business object would
+    " check an authorization object here
     result-%create = if_abap_behv=>auth-allowed.
     result-%update = if_abap_behv=>auth-allowed.
     result-%delete = if_abap_behv=>auth-allowed.
+
   ENDMETHOD.
 
   METHOD manageadmin.

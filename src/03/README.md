@@ -38,7 +38,7 @@ Run [`000 overview`](../z2ui5_cl_smps_app_000.clas.abap) —
 `?app_start=z2ui5_cl_smps_app_000`. It lists every sample of this repository, the
 RAP ones included, and opens each in a new browser tab, so the overview stays open
 and several samples can run side by side. *Regenerate Demo Data* in its header
-fills both business objects.
+fills all three business objects that have demo data (`03`, `04`, `12`).
 
 Fill the tables before the first run: execute `Z2UI5_CL_SMPS_DATA_TRV` (and
 `Z2UI5_CL_SMPS_DATA_TRD` for the draft package) with F9 in ADT, or press
@@ -139,13 +139,17 @@ simply has one row less. The response is what you check, never `sy-subrc`.
 MODIFY ENTITIES OF z2ui5_r_smps_trv
   ENTITY travel
     CREATE FIELDS ( agencyid customerid begindate enddate )
-    WITH VALUE #( ( %cid = `CREATE_1` agencyid = '070001' customerid = '000001' ) )
+    WITH VALUE #( ( %cid = `CREATE_1` agencyid = '070001' customerid = '000001'
+                    begindate = today enddate = today + 14 ) )
   MAPPED DATA(s_mapped)
   FAILED DATA(s_failed)
   REPORTED DATA(s_reported).
 
 DATA(new_id) = s_mapped-travel[ %cid = `CREATE_1` ]-travelid.
 ```
+
+`MAPPED` has the row only when `FAILED` is empty — check that first, or the last
+line dumps. Without the two dates the `CREATE` is fine and the `COMMIT` is refused.
 
 **Update / delete / action** — same shape, only the operation differs.
 
@@ -164,7 +168,14 @@ EXECUTE acceptTravel FROM VALUE #( ( travelid = travel_id ) )
 COMMIT ENTITIES RESPONSE OF z2ui5_r_smps_trv
   FAILED DATA(s_failed)
   REPORTED DATA(s_reported).
+
+IF s_failed IS NOT INITIAL.
+  ROLLBACK ENTITIES.
+ENDIF.
 ```
+
+A refused save keeps the changes in the transactional buffer, and so does a `MODIFY`
+of several instances that failed for one of them: `ROLLBACK ENTITIES` discards them.
 
 **Messages** — don't loop over `%msg` yourself. Hand the response to the
 framework's message box: it recognises a RAP structure by `%MSG`/`%FAIL`, takes a
@@ -178,9 +189,14 @@ client->message_box_display( text = s_reported-travel
                              type = `error` ).
 ```
 
-Every sample in this package that changes data calls it, which is why none of them
-formats a message itself. (`001` only reads: a key that does not exist lands in
-`FAILED`, which carries no message, so it says so in a message box of its own.)
+An instance that does not exist any more is the case to know: it has no message, so
+`REPORTED` is empty and the cause is in `FAILED` alone. Hand over `s_failed-travel`
+then, and the box says *Entity not found* instead of the standard text.
+
+Every sample in this package that changes data calls it, and only `029` reads `%msg`
+itself, because it puts each text on the row it is about. (`001` only reads: a key
+that does not exist lands in `FAILED`, which carries no message, so it says so in a
+message box of its own.)
 
 ## Where to go next
 
