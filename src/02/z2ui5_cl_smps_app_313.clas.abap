@@ -54,6 +54,9 @@ CLASS z2ui5_cl_smps_app_313 IMPLEMENTATION.
       " a statement of its own, so the table is the filter bar's sibling on
       " the page - chained behind an end( ) it landed INSIDE the filter bar,
       " in the content aggregation of the Grid the FilterBar extends
+      "
+      " persistencyKey is not optional here: without one the table drops
+      " useVariantManagement silently and builds no variant management
       page->ele( n = `SmartTable` ns = `smartTable`
           )->a( n = `id`                      v = `smartFiltertable`
           )->a( n = `smartFilterId`           v = `smartFilterBar`
@@ -61,12 +64,12 @@ CLASS z2ui5_cl_smps_app_313 IMPLEMENTATION.
           )->a( n = `editable`                b = abap_false
           )->a( n = `initiallyVisibleFields`  v = `ProductType,ProductType_Text`
           )->a( n = `entitySet`               v = `ProductType_2`
+          )->a( n = `persistencyKey`          v = `SmartTablePKey`
           )->a( n = `useVariantManagement`    b = abap_true
           )->a( n = `useExportToExcel`        b = abap_true
           )->a( n = `useTablePersonalisation` b = abap_true
           )->a( n = `header`                  v = `Product Types`
           )->a( n = `showRowCount`            b = abap_true
-          )->a( n = `enableExport`            b = abap_false
           )->a( n = `enableAutoBinding`       b = abap_false ).
 
       client->view_display( val = view->stringify( ) switch_default_model_path = `/sap/opu/odata/sap/UI_PRODUCTLIST/` ).

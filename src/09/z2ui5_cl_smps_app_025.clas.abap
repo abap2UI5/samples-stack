@@ -17,7 +17,9 @@
 "! The class is not on every system - not on ABAP Cloud, not on older
 "! releases - so the sample calls it by name and reads its signature at
 "! runtime with RTTI. Where it is missing, the sample builds the intent URL
-"! itself. Either way the URL opens in a new tab.
+"! itself. Either way the URL opens in a new tab - as long as it is on the
+"! host of this page: cs_event-open_new_tab refuses any other with an error
+"! box, so a launchpad that runs on a host of its own needs a link instead.
 CLASS z2ui5_cl_smps_app_025 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -182,11 +184,18 @@ CLASS z2ui5_cl_smps_app_025 IMPLEMENTATION.
     CASE client->get_event( ).
 
       WHEN `BUILD` OR `OPEN`.
+        " an intent without one of the two is no intent - `#-display` opens
+        " nothing in any launchpad
+        IF semantic_object IS INITIAL OR action IS INITIAL.
+          client->message_box_display( text = `Fill semantic object and action first` type = `error` ).
+          RETURN.
+        ENDIF.
+
         url = url_by_lsapi( ).
         builder = `cl_lsapi_manager=>create_flp_url( )`.
         IF url IS INITIAL.
           url = url_by_intent( ).
-          builder = `the intent URL of the sample - cl_lsapi_manager is not on this system`.
+          builder = `the intent URL of the sample - cl_lsapi_manager is not on this system or returned no URL`.
         ENDIF.
 
         IF client->get_event( ) = `OPEN`.

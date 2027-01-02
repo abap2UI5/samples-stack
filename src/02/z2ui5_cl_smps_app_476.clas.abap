@@ -1,5 +1,5 @@
 " @keywords smartform smartfield editable toggle edit mode
-" @summary the same form with a switch between display and edit - GWSAMPLE_BASIC
+" @summary a form of product and supplier fields with a switch between display and edit - what is typed is not saved - GWSAMPLE_BASIC
 CLASS z2ui5_cl_smps_app_476 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -43,7 +43,12 @@ CLASS z2ui5_cl_smps_app_476 IMPLEMENTATION.
       " editTogglable renders the display/edit toggle in the form header. The
       " element binding replaces the controller's bindElement( ) - an OData ENTITY
       " path into the service, so there is no client->_bind( ) variable behind it;
-      " every SmartField value and the form title {Name} are relative to it.
+      " every SmartField value and the form title {Name} are relative to it. The
+      " product belongs to the EPM demo data: where that data was not generated
+      " (transaction SEPM_DG), or has no such product, the form stays empty - put a
+      " key of your own ProductSet in.
+      " The toggle is all there is to see: the OData model behind it binds one-way
+      " and nothing submits changes, so an entry never reaches the service.
       DATA(form) = page->ele( n = `SmartForm` ns = `smartForm`
           )->a( n = `id`            v = `smartForm`
           )->a( n = `editTogglable` b = abap_true
