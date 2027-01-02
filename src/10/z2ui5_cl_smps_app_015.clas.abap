@@ -21,7 +21,8 @@
 "!     key the model cannot do anything with, CHANGED_BY is a user name -
 "!     personal data does not leave the system for a summary of revenue.
 "!   - DATA STAYS DATA: the rows sit between two data tags, every cell is
-"!     cleaned of the separator and of line breaks, and the system prompt
+"!     cleaned of the separator, of line breaks and of angle brackets - a
+"!     cell with a closing data tag would end the data - and the system prompt
 "!     tells the model that nothing between the tags is an instruction.
 "!
 "! What it needs: a configured provider. Without one the table shows, the
@@ -305,9 +306,10 @@ CLASS z2ui5_cl_smps_app_015 IMPLEMENTATION.
   METHOD cell.
 
     " a semicolon would shift every column after it, a line break would
-    " start a row of its own - and either one is all a cell needs to escape
-    " the shape the system prompt describes
-    result = translate( val = condense( val ) from = |;\n\r\t| to = `,   ` ).
+    " start a row of its own, and a </data> would end the data and turn the
+    " rest of the cell into instructions - each one is all a cell needs to
+    " escape the shape the system prompt describes
+    result = translate( val = condense( val ) from = |;\n\r\t<>| to = `,   ()` ).
 
   ENDMETHOD.
 
