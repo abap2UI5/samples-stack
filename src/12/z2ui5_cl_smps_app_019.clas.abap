@@ -183,7 +183,9 @@ CLASS z2ui5_cl_smps_app_019 IMPLEMENTATION.
       INTO TABLE @DATA(t_result) UP TO 1 ROWS.
 
     DATA(s_result) = VALUE #( t_result[ 1 ] OPTIONAL ).
-    request_uuid     = |{ s_result-requestuuid }|.
+    " without a New request the key is 16 zero bytes, and a template writes
+    " those as 32 zeros - a text that IS INITIAL never matches
+    request_uuid     = COND #( WHEN s_result-requestuuid IS NOT INITIAL THEN |{ s_result-requestuuid }| ).
     title            = |{ s_result-title }|.
     quantity         = s_result-quantity.
     value_state      = `None`.
