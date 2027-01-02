@@ -68,6 +68,12 @@ CLASS z2ui5_cl_smps_app_014 DEFINITION PUBLIC.
 
     METHODS answer_get.
 
+    "! the newest max_history messages, oldest first, starting with a
+    "! question - the first message of a request must have the role user
+    METHODS history_to_send
+      RETURNING
+        VALUE(result) TYPE z2ui5_if_smps_llm=>ty_t_message.
+
     METHODS feed_add
       IMPORTING
         role TYPE string
@@ -223,21 +229,13 @@ CLASS z2ui5_cl_smps_app_014 IMPLEMENTATION.
 
   METHOD answer_get.
 
-    DATA t_send TYPE z2ui5_if_smps_llm=>ty_t_message.
-
     busy = abap_false.
-
-    " the newest max_history messages, still oldest first
-    DATA(first) = nmax( val1 = 1 val2 = lines( t_history ) - max_history + 1 ).
-    LOOP AT t_history INTO DATA(message) FROM first.
-      INSERT message INTO TABLE t_send.
-    ENDLOOP.
 
     TRY.
         DATA(config) = z2ui5_cl_smps_llm_factory=>config_read( ).
         DATA(llm) = z2ui5_cl_smps_llm_factory=>create( config ).
         DATA(answer) = llm->chat( system   = system_prompt
-                                  messages = t_send ).
+                                  messages = history_to_send( ) ).
 
         INSERT VALUE #( role = z2ui5_if_smps_llm=>cs_role-assistant content = answer ) INTO TABLE t_history.
         feed_add( role = z2ui5_if_smps_llm=>cs_role-assistant
@@ -251,6 +249,22 @@ CLASS z2ui5_cl_smps_app_014 IMPLEMENTATION.
         status_type    = `Error`.
         status_visible = abap_true.
     ENDTRY.
+
+  ENDMETHOD.
+
+
+  METHOD history_to_send.
+
+    " questions and answers alternate, so cutting at max_history can leave an
+    " answer in front - and the Messages API refuses a conversation that does
+    " not start with the user. Its question is gone, so the answer goes too
+    DATA(first) = nmax( val1 = 1 val2 = lines( t_history ) - max_history + 1 ).
+    LOOP AT t_history INTO DATA(message) FROM first.
+      IF result IS INITIAL AND message-role <> z2ui5_if_smps_llm=>cs_role-user.
+        CONTINUE.
+      ENDIF.
+      INSERT message INTO TABLE result.
+    ENDLOOP.
 
   ENDMETHOD.
 
