@@ -324,8 +324,9 @@ activate, and it is also what stops the compiler from noticing a renamed or a ne
 added sample. The check notices instead, and it compares the *Runs on* column with
 the releases [`.github/packages.json`](.github/packages.json) declares, which is
 where the generated branches take theirs from. It runs `node
-scripts/check-overview.mjs`, needs no dependencies, and skips both
-full-tree halves on a checkout that carries only part of the repository.
+scripts/check-overview.mjs`, needs no dependencies, and skips the
+full-tree comparisons on a generated branch. A `src/` that is neither the full
+tree nor one of those branches fails.
 
 This repository published its own searchable page until 2026-09-03 (`web/`,
 `check-web`, `deploy-web`, `check-family-nav`). It does not any more: one

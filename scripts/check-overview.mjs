@@ -7,7 +7,7 @@
 // documentation). The price is that the compiler no longer notices a renamed
 // or a newly added sample - this check is what notices instead.
 //
-// Seven directions:
+// Eight directions:
 //   1. every sample class in the tree is listed in the overview  (always)
 //   2. every class the overview names exists in the tree         (full tree only)
 //   3. every package of .github/packages.json is in the README
@@ -21,6 +21,8 @@
 //   7. the README's branch table has one row per package, with the
 //      branch, the directory and the release packages.json
 //      declares                                                  (full tree only)
+//   8. the packages under src/ are a tree this repository has: all
+//      of packages.json, one generated package branch, or 702     (always)
 //
 // (3) is the second index this repository keeps by hand: packages.json drives
 // the generated per-package branches and the release each one is checked at,
@@ -45,6 +47,10 @@
 // with a single package is a supported case - it is what the generated branches
 // are - and there the overview lists classes that are legitimately absent. At
 // runtime they simply show up as "not on this system".
+//
+// (8) is what keeps that exception from hiding a mistake: a package directory
+// renamed or deleted on main without packages.json used to make the tree a
+// "partial checkout", so this check skipped four directions and passed.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
@@ -52,7 +58,6 @@ import { join, basename } from 'node:path';
 const SRC = 'src';
 const OVERVIEW = join(SRC, 'z2ui5_cl_smps_app_000.clas.abap');
 const packages = JSON.parse(readFileSync(join('.github', 'packages.json'), 'utf8'));
-const PACKAGES = packages.map((entry) => entry.dir);
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((entry) => {
@@ -84,9 +89,29 @@ const known = new Set(
     .map((path) => basename(path).replace('.clas.abap', '').toUpperCase()),
 );
 
-const complete = PACKAGES.every((pkg) => files.some((path) => path.startsWith(join(SRC, pkg))));
-
 const errors = [];
+
+// (8) which tree this is. `shared` directories such as src/00 count as well:
+// a branch without one of its own does not activate
+const shape = (dirs) => [...new Set(dirs)].sort().join(' ');
+const present = readdirSync(SRC).filter((entry) => /^\d\d$/.test(entry));
+const everything = packages.flatMap((entry) => [entry.dir, ...entry.shared]);
+const without702 = [
+  ...readFileSync(join('.github', 'abaplint', 'abap_702.jsonc'), 'utf8').matchAll(/"\/src\/(\d\d)\/"/g),
+].map((match) => match[1]);
+const complete = shape(present) === shape(everything);
+const partial =
+  packages.some((entry) => shape(present) === shape([entry.dir, ...entry.shared])) ||
+  shape(present) === shape(everything.filter((dir) => !without702.includes(dir)));
+if (!complete && !partial) {
+  const missing = [...new Set(everything)].filter((dir) => !present.includes(dir)).sort();
+  const unknown = present.filter((dir) => !everything.includes(dir));
+  errors.push(
+    `the packages under ${SRC}/ are neither all of .github/packages.json nor the ones of a generated branch` +
+      (missing.length > 0 ? ` - missing: ${missing.join(', ')}` : '') +
+      (unknown.length > 0 ? ` - not in packages.json: ${unknown.join(', ')}` : ''),
+  );
+}
 
 for (const name of samples) {
   if (!listed.includes(name)) {
