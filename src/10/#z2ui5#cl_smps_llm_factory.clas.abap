@@ -64,7 +64,7 @@ CLASS /z2ui5/cl_smps_llm_factory DEFINITION PUBLIC
         VALUE(result) TYPE ty_s_config.
 
     "! Saves the configuration; the database commit is the one that ends the
-    "! request.
+    "! request. A value longer than its column is refused, not cut off.
     CLASS-METHODS config_save
       IMPORTING
         config TYPE ty_s_config
@@ -150,6 +150,17 @@ CLASS /z2ui5/cl_smps_llm_factory IMPLEMENTATION.
                                    model       = config-model
                                    max_tokens  = config-max_tokens
                                    api_key     = config-api_key ).
+
+    " the columns are shorter than the strings of the form, and the move above
+    " cuts without a word: a token of 1,000 characters would pass the
+    " connection test, be saved as its first 255 and fail from then on
+    DATA(too_long) = COND string( WHEN row-api_key     <> config-api_key     THEN `API key`
+                                  WHEN row-destination <> config-destination THEN `destination`
+                                  WHEN row-model       <> config-model       THEN `model`
+                                  WHEN row-uri_path    <> config-uri_path    THEN `request path` ).
+    IF too_long IS NOT INITIAL.
+      /z2ui5/cx_smps_llm=>raise( |Not saved: the { too_long } is longer than its column in the configuration table.| ).
+    ENDIF.
 
     MODIFY /z2ui5/t_sai FROM @row.
     IF sy-subrc <> 0.

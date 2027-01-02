@@ -17,7 +17,9 @@
 "! The class is not on every system - not on ABAP Cloud, not on older
 "! releases - so the sample calls it by name and reads its signature at
 "! runtime with RTTI. Where it is missing, the sample builds the intent URL
-"! itself. Either way the URL opens in a new tab.
+"! itself. Either way the URL opens in a new tab - as long as it is on the
+"! host of this page: cs_event-open_new_tab refuses any other with an error
+"! box, so a launchpad that runs on a host of its own needs a link instead.
 CLASS /z2ui5/cl_smps_app_025 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -49,7 +51,8 @@ CLASS /z2ui5/cl_smps_app_025 DEFINITION PUBLIC.
       RETURNING
         VALUE(result) TYPE string.
 
-    "! the intent URL built here, for every system
+    "! the intent URL built here, for a system without cl_lsapi_manager - with
+    "! the launchpad path of an on-premise system
     METHODS url_by_intent
       RETURNING
         VALUE(result) TYPE string.
@@ -181,11 +184,18 @@ CLASS /z2ui5/cl_smps_app_025 IMPLEMENTATION.
     CASE client->get_event( ).
 
       WHEN `BUILD` OR `OPEN`.
+        " an intent without one of the two is no intent - `#-display` opens
+        " nothing in any launchpad
+        IF semantic_object IS INITIAL OR action IS INITIAL.
+          client->message_box_display( text = `Fill semantic object and action first` type = `error` ).
+          RETURN.
+        ENDIF.
+
         url = url_by_lsapi( ).
         builder = `cl_lsapi_manager=>create_flp_url( )`.
         IF url IS INITIAL.
           url = url_by_intent( ).
-          builder = `the intent URL of the sample - cl_lsapi_manager is not on this system`.
+          builder = `the intent URL of the sample - cl_lsapi_manager is not on this system or returned no URL`.
         ENDIF.
 
         IF client->get_event( ) = `OPEN`.
@@ -325,14 +335,18 @@ CLASS /z2ui5/cl_smps_app_025 IMPLEMENTATION.
   METHOD url_by_intent.
 
     " #<semantic object>-<action>?<name>=<value>&... behind the launchpad of
-    " this system - every value URL-encoded
+    " this system - every part of it URL-encoded, the object and the action
+    " too: all of them are typed by the user. /sap/bc/ui2/flp is where an
+    " on-premise system serves its launchpad; an ABAP Cloud system serves it
+    " under /ui, so there this path is the one thing to change
     DATA(query) = concat_lines_of(
         table = VALUE string_table( FOR s_param IN t_params WHERE ( name IS NOT INITIAL )
                                     ( |{ escape( val = s_param-name format = cl_abap_format=>e_url_full ) }={
                                          escape( val = s_param-value format = cl_abap_format=>e_url_full ) }| ) )
         sep   = `&` ).
 
-    result = |/sap/bc/ui2/flp#{ semantic_object }-{ action }|.
+    result = |/sap/bc/ui2/flp#{ escape( val = semantic_object format = cl_abap_format=>e_url_full ) }-{
+                                escape( val = action format = cl_abap_format=>e_url_full ) }|.
     IF query IS NOT INITIAL.
       result = |{ result }?{ query }|.
     ENDIF.

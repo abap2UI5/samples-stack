@@ -8,8 +8,10 @@
 "!     CALL FUNCTION 'FP_FUNCTION_MODULE_NAME'
 "!       EXPORTING i_name = form IMPORTING e_funcname = function.
 "!
+"!     outputparams-getpdf   = abap_true.
+"!     outputparams-nodialog = abap_true.
 "!     CALL FUNCTION 'FP_JOB_OPEN'
-"!       CHANGING ie_outputparams = VALUE sfpoutputparams( getpdf = abap_true nodialog = abap_true ).
+"!       CHANGING ie_outputparams = outputparams.
 "!
 "!     CALL FUNCTION function
 "!       EXPORTING /1bcdwb/docparams  = docparams
@@ -70,6 +72,27 @@ CLASS /z2ui5/cl_smps_app_024 DEFINITION PUBLIC.
       EXPORTING
         pdf   TYPE xstring
         error TYPE string.
+
+    "! TEXT with the message the failed function module left in sy-msg* - the
+    "! message is what says why, the return code alone only says that. HINT
+    "! stands in where there is no message
+    METHODS failure_text
+      IMPORTING
+        text          TYPE string
+        hint          TYPE string OPTIONAL
+      RETURNING
+        VALUE(result) TYPE string.
+
+    "! puts an empty message into sy-msg*, so that FAILURE_TEXT does not read
+    "! the one an earlier call left there
+    METHODS message_reset.
+
+    "! the file name of a form in the download and in the ZIP
+    METHODS file_name
+      IMPORTING
+        form          TYPE string
+      RETURNING
+        VALUE(result) TYPE string.
 
     METHODS file_download
       IMPORTING
@@ -193,14 +216,14 @@ CLASS /z2ui5/cl_smps_app_024 IMPLEMENTATION.
       WHEN `PDF`.
         " the first form that rendered - one file, no ZIP needed
         DATA(s_pdf) = t_pdf[ 1 ].
-        file_download( name      = |{ to_lower( s_pdf-form ) }.pdf|
+        file_download( name      = file_name( s_pdf-form )
                        mime_type = `application/pdf`
                        content   = s_pdf-pdf ).
 
       WHEN `ZIP`.
         DATA(zip) = NEW cl_abap_zip( ).
         LOOP AT t_pdf INTO s_pdf.
-          zip->add( name    = |{ to_lower( s_pdf-form ) }.pdf|
+          zip->add( name    = file_name( s_pdf-form )
                     content = s_pdf-pdf ).
         ENDLOOP.
         file_download( name      = `forms.zip`
@@ -272,6 +295,7 @@ CLASS /z2ui5/cl_smps_app_024 IMPLEMENTATION.
     outputpar-getpdf   = abap_true.
     outputpar-nodialog = abap_true.
 
+    message_reset( ).
     CALL FUNCTION 'FP_JOB_OPEN'
       CHANGING
         ie_outputparams = outputpar
@@ -282,7 +306,8 @@ CLASS /z2ui5/cl_smps_app_024 IMPLEMENTATION.
         internal_error  = 4
         OTHERS          = 5.
     IF sy-subrc <> 0.
-      error = |FP_JOB_OPEN failed with sy-subrc { sy-subrc } - is ADS configured?|.
+      error = failure_text( text = |FP_JOB_OPEN failed with sy-subrc { sy-subrc }|
+                            hint = `is ADS configured?` ).
       RETURN.
     ENDIF.
 
@@ -301,12 +326,13 @@ CLASS /z2ui5/cl_smps_app_024 IMPLEMENTATION.
         ( name = 'INTERNAL_ERROR' value = 3 )
         ( name = 'OTHERS'         value = 4 ) ).
 
+    message_reset( ).
     TRY.
         CALL FUNCTION function
           PARAMETER-TABLE t_param
           EXCEPTION-TABLE t_exc.
         IF sy-subrc <> 0.
-          error = |{ function } failed with sy-subrc { sy-subrc }|.
+          error = failure_text( |{ function } failed with sy-subrc { sy-subrc }| ).
         ENDIF.
 
       CATCH cx_sy_dyn_call_error INTO DATA(call_error).
@@ -316,16 +342,51 @@ CLASS /z2ui5/cl_smps_app_024 IMPLEMENTATION.
 
     " closed in every case - an open job would make the next FP_JOB_OPEN of
     " this session fail
+    message_reset( ).
     CALL FUNCTION 'FP_JOB_CLOSE'
       EXCEPTIONS
         OTHERS = 1.
     IF sy-subrc <> 0 AND error IS INITIAL.
-      error = |FP_JOB_CLOSE failed with sy-subrc { sy-subrc }|.
+      error = failure_text( |FP_JOB_CLOSE failed with sy-subrc { sy-subrc }| ).
     ENDIF.
 
     IF error IS INITIAL.
       pdf = output-pdf.
     ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD message_reset.
+
+    " message 00 001 is nothing but placeholders (&1&2&3...), and without WITH
+    " they are empty - system fields are never written directly
+    MESSAGE ID '00' TYPE 'S' NUMBER '001' INTO DATA(unused) ##NEEDED.
+
+  ENDMETHOD.
+
+
+  METHOD failure_text.
+
+    " a function module that ends with MESSAGE ... RAISING leaves its message
+    " in sy-msg*; one that ends with a plain RAISE leaves sy-msg* as it was -
+    " the empty message of message_reset( ), which is no text to show
+    IF sy-msgid IS NOT INITIAL.
+      MESSAGE ID sy-msgid TYPE 'E' NUMBER sy-msgno WITH sy-msgv1 sy-msgv2 sy-msgv3 sy-msgv4 INTO DATA(message).
+    ENDIF.
+
+    result = COND #( WHEN message IS NOT INITIAL THEN |{ text } - { message }|
+                     WHEN hint IS NOT INITIAL    THEN |{ text } - { hint }|
+                     ELSE text ).
+
+  ENDMETHOD.
+
+
+  METHOD file_name.
+
+    " a form in a namespace is called /ABC/FORM - in a ZIP file the slashes
+    " would be folders, the first one an absolute path
+    result = |{ to_lower( replace( val = form sub = `/` with = `_` occ = 0 ) ) }.pdf|.
 
   ENDMETHOD.
 

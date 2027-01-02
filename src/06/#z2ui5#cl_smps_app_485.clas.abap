@@ -60,6 +60,9 @@ CLASS /z2ui5/cl_smps_app_485 IMPLEMENTATION.
           " would undo an "End session" on every navigation
           set_session_stateful( client = client stateful = session_is_stateful ).
           initialize_view( client ).
+          " read anew: an app restored from its draft starts in a session of
+          " its own, and the text it was saved with is about the old one
+          update_lock_counter( ).
         ELSEIF client->check_on_event( ).
           TRY.
               on_event( client ).
@@ -87,7 +90,11 @@ CLASS /z2ui5/cl_smps_app_485 IMPLEMENTATION.
         client->nav_app_leave( ).
       WHEN `LOCK`.
         lcl_locking=>acquire_lock( ).
-        client->message_toast_display( `Lock acquired. Press 'Refresh lock status'` ).
+        " without a stateful session the lock does not reach the next click:
+        " the session that holds it ends with this roundtrip
+        client->message_toast_display( COND #( WHEN session_is_stateful = abap_true
+                                               THEN `Lock acquired. Press 'Refresh lock status'`
+                                               ELSE `Lock acquired, but it ends with this roundtrip - start the session again first` ) ).
       WHEN `END_SESSION`.
         set_session_stateful( client = client stateful = abap_false ).
       WHEN `START_SESSION`.

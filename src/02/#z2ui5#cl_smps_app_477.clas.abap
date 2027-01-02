@@ -1,5 +1,5 @@
 " @keywords smartfilterbar smarttable filter search annotations controlconfiguration
-" @summary needs the GWSAMPLE_BASIC OData service
+" @summary the filter bar builds its fields and the table its columns from the metadata, and one drives the other - GWSAMPLE_BASIC
 CLASS /z2ui5/cl_smps_app_477 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

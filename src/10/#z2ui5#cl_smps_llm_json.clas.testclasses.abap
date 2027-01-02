@@ -71,3 +71,88 @@ CLASS ltcl_string_escape IMPLEMENTATION.
   ENDMETHOD.
 
 ENDCLASS.
+
+
+CLASS ltcl_get_string DEFINITION FINAL
+  FOR TESTING
+  RISK LEVEL HARMLESS
+  DURATION SHORT.
+
+  PRIVATE SECTION.
+    METHODS answer_behind_thinking FOR TESTING.
+    METHODS null_is_empty FOR TESTING.
+    METHODS unicode_escapes FOR TESTING.
+    METHODS unicode_unreadable FOR TESTING.
+
+    METHODS text_read
+      IMPORTING
+        escaped       TYPE string
+      RETURNING
+        VALUE(result) TYPE string.
+
+ENDCLASS.
+
+
+CLASS ltcl_get_string IMPLEMENTATION.
+
+  METHOD answer_behind_thinking.
+
+    " a key-like text inside a value does not match, a later block does
+    DATA(json) = `{"content":[{"type":"thinking","thinking":"the \"text\": key"},{"type":"text","text":"Hello"}]}`.
+
+    cl_abap_unit_assert=>assert_equals(
+        exp = `Hello`
+        act = /z2ui5/cl_smps_llm_json=>get_string( json = json
+                                                  path = VALUE #( ( `content` ) ( `text` ) ) ) ).
+
+  ENDMETHOD.
+
+
+  METHOD null_is_empty.
+
+    DATA(json) = `{"choices":[{"message":{"content":null,"refusal":"no"}}]}`.
+
+    cl_abap_unit_assert=>assert_initial(
+        /z2ui5/cl_smps_llm_json=>get_string( json = json
+                                            path = VALUE #( ( `choices` ) ( `message` ) ( `content` ) ) ) ).
+
+  ENDMETHOD.
+
+
+  METHOD unicode_escapes.
+
+    cl_abap_unit_assert=>assert_equals( exp = `5 <b> & "more"`
+                                        act = text_read( `5\u0020\u003cb\u003E \u0026 \u0022more\u0022` ) ).
+
+    " beyond ASCII each escape is one character: a small u with
+    " diaeresis, whose upper case is the capital one
+    DATA(umlaut) = text_read( `\u00fc` ).
+    cl_abap_unit_assert=>assert_equals( exp = 1
+                                        act = strlen( umlaut ) ).
+    cl_abap_unit_assert=>assert_equals( exp = text_read( `\u00DC` )
+                                        act = to_upper( umlaut ) ).
+
+    " an emoji is two escapes, one per UTF-16 half
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = strlen( text_read( `\uD83D\uDE00` ) ) ).
+
+  ENDMETHOD.
+
+
+  METHOD unicode_unreadable.
+
+    " a control character and a broken escape stay as they came
+    cl_abap_unit_assert=>assert_equals( exp = `a\u001Bb\u00zzc`
+                                        act = text_read( `a\u001Bb\u00zzc` ) ).
+
+  ENDMETHOD.
+
+
+  METHOD text_read.
+
+    result = /z2ui5/cl_smps_llm_json=>get_string( json = |\{"text":"{ escaped }"\}|
+                                                 path = VALUE #( ( `text` ) ) ).
+
+  ENDMETHOD.
+
+ENDCLASS.

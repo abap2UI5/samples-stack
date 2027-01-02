@@ -1,5 +1,5 @@
 " @keywords smartform smartfield group groupelement columnlayout annotations
-" @summary needs the GWSAMPLE_BASIC OData service
+" @summary the price of one product read from the service - its label and its type come from the metadata - GWSAMPLE_BASIC
 CLASS /z2ui5/cl_smps_app_475 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -43,7 +43,9 @@ CLASS /z2ui5/cl_smps_app_475 IMPLEMENTATION.
       " element binding is declared on the SmartForm - the SmartField's relative
       " {Price} binding resolves against it. This is an OData ENTITY path into the
       " service, not a path into an ABAP-fed model, so there is no
-      " client->_bind( ) variable to derive it from.
+      " client->_bind( ) variable to derive it from. The product belongs to the EPM
+      " demo data: where that data was not generated (transaction SEPM_DG), or has
+      " no such product, the field stays empty - put a key of your own ProductSet in.
       DATA(form) = page->ele( n = `SmartForm` ns = `smartForm`
           )->a( n = `editable` b = abap_true
           )->a( n = `binding`  v = `{/ProductSet('AR-FB-1000')}` ).

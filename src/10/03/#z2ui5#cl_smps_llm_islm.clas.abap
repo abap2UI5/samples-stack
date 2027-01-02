@@ -77,6 +77,13 @@ CLASS /z2ui5/cl_smps_llm_islm IMPLEMENTATION.
                                   previous = error ).
     ENDTRY.
 
+    " no text is no answer - with thinking on, the token limit can run out
+    " before the model wrote a single word of it
+    IF result IS INITIAL.
+      /z2ui5/cx_smps_llm=>raise( |Intelligent scenario { scenario }: the model returned no text - | &&
+                                |Max Tokens in the settings may be too small| ).
+    ENDIF.
+
   ENDMETHOD.
 
 ENDCLASS.

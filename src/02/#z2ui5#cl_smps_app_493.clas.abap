@@ -90,9 +90,9 @@ CLASS /z2ui5/cl_smps_app_493 IMPLEMENTATION.
 
     " The variant container. It owns the persistency (sap.ui.fl / LREP) and
     " is the only piece a SmartFilterBar would bring along by itself - see
-    " sample 478 for that variant of the same screen. Its initialise( )
-    " handshake is cs_event-filter_bar_variant_init at the end of this method,
-    " not cs_event-smart_variant_init.
+    " Z2UI5_CL_SMPS_APP_478 for that variant of the same screen. Its
+    " initialise( ) handshake is cs_event-filter_bar_variant_init at the end
+    " of this method, not cs_event-smart_variant_init.
     page->ele( `HBox`
         )->tag( n = `SmartVariantManagement` ns = `smartVariantManagement`
             )->a( n = `id`             v = `variantMgmt`
@@ -180,7 +180,7 @@ CLASS /z2ui5/cl_smps_app_493 IMPLEMENTATION.
     " the variant as modified. All of it is boilerplate over the bar's own
     " filter items, so the framework owns it and this app writes no
     " JavaScript. A SmartFilterBar registers itself instead and only needs
-    " cs_event-smart_variant_init (sample 478).
+    " cs_event-smart_variant_init (Z2UI5_CL_SMPS_APP_478).
     client->follow_up_action( val   = client->cs_event-filter_bar_variant_init
                               t_arg = VALUE #( ( `variantMgmt` ) ( `filterBar` ) ) ).
 

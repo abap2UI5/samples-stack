@@ -112,8 +112,10 @@ CLASS /z2ui5/cl_smps_app_027 IMPLEMENTATION.
 
     page->ele( `Toolbar`
         )->tag( `Label`
-            )->a( n = `text` v = `Full width`
+            )->a( n = `text`     v = `Full width`
+            )->a( n = `labelFor` v = `full_width_switch`
         )->tag( `Switch`
+            )->a( n = `id`     v = `full_width_switch`
             )->a( n = `state`  v = client->_bind( full_width )
             )->a( n = `change` v = client->_event( `WIDTH` ) ).
 

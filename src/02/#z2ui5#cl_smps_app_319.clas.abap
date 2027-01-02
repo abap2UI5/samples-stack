@@ -8,12 +8,12 @@
 "! This demo wires that end to end: define conditions on "Product Type" via the
 "! value help, and the backend translates the returned ranges into an ABAP range
 "! table (r in ty_s_range -> SIGN/OPTION/LOW/HIGH) and filters a local product
-"! list with `... WHERE product_type IN r_product_type`. Both the derived SELECT-OPTIONS
+"! list with `... WHERE product_type IN lr_type`. Both the derived SELECT-OPTIONS
 "! and the matching rows are shown, so the "UI condition -> ABAP range" mapping is
 "! visible.
 "!
 "! Needs SAPUI5 (sap.ui.comp is SAPUI5-only) and a reachable, value-list-annotated
-"! OData V2 service - see the OData service block in on_init.
+"! OData V2 service - see the OData service block in view_display.
 CLASS /z2ui5/cl_smps_app_319 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -131,6 +131,10 @@ CLASS /z2ui5/cl_smps_app_319 IMPLEMENTATION.
         )->a( n = `addedTokens`   v = m_client->_bind( val = m_selection-product_type-tokens_added switch_default_model = abap_true )
         )->a( n = `removedTokens` v = m_client->_bind( val = m_selection-product_type-tokens_removed switch_default_model = abap_true ) ).
 
+    page->tag( `Label`
+        )->a( n = `text`     v = `Product Type`
+        )->a( n = `labelFor` v = `ProductTypeMultiInput`
+        )->a( n = `class`    v = `sapUiSmallMarginBegin` ).
     page->ele( n = `SmartMultiInput` ns = `smi`
         )->a( n = `id`                v = `ProductTypeMultiInput`
         )->a( n = `value`             v = `{ProductType}`
@@ -149,13 +153,13 @@ CLASS /z2ui5/cl_smps_app_319 IMPLEMENTATION.
         )->a( n = `text`  v = m_client->_bind( val = hint switch_default_model = abap_true )
         )->a( n = `class` v = `sapUiSmallMargin` ).
 
-    " derived ABAP SELECT-OPTIONS (r_product_type): SIGN / OPTION / LOW / HIGH
+    " derived ABAP SELECT-OPTIONS (lr_type in do_search): SIGN / OPTION / LOW / HIGH
     DATA(sel) = page->ele( `Table`
         )->a( n = `items` v = m_client->_bind( val = t_selopt switch_default_model = abap_true ) ).
     sel->ele( `headerToolbar`
         )->ele( `OverflowToolbar`
             )->tag( `Title`
-                )->a( n = `text` v = `Derived ABAP SELECT-OPTIONS  ( ... WHERE ProductType IN r_product_type )` ).
+                )->a( n = `text` v = `Derived ABAP SELECT-OPTIONS  ( ... WHERE product_type IN lr_type )` ).
     sel->ele( `columns`
         )->ele( `Column`
             )->tag( `Text`
@@ -261,12 +265,19 @@ CLASS /z2ui5/cl_smps_app_319 IMPLEMENTATION.
         sign = COND #( WHEN sign = `I` THEN `E` ELSE `I` ).
       ENDIF.
 
+      " CP reads *, + and # in the value as pattern characters. What the user
+      " typed is text to look for - "C++" is not "C and any two characters" -
+      " so each of the three gets the escape character # in front
+      DATA(pattern) = replace( val = s-value1 sub = `#` with = `##` occ = 0 ).
+      pattern = replace( val = pattern sub = `*` with = `#*` occ = 0 ).
+      pattern = replace( val = pattern sub = `+` with = `#+` occ = 0 ).
+
       CASE operation.
         WHEN `EQ` OR ``.   option = `EQ`.
         WHEN `NE`.         option = `NE`.
-        WHEN `CONTAINS`.   option = `CP`. low = |*{ s-value1 }*|.
-        WHEN `STARTSWITH`. option = `CP`. low = |{ s-value1 }*|.
-        WHEN `ENDSWITH`.   option = `CP`. low = |*{ s-value1 }|.
+        WHEN `CONTAINS`.   option = `CP`. low = |*{ pattern }*|.
+        WHEN `STARTSWITH`. option = `CP`. low = |{ pattern }*|.
+        WHEN `ENDSWITH`.   option = `CP`. low = |*{ pattern }|.
         WHEN `BT`.         option = `BT`.
         WHEN `NB`.         option = `NB`.
         WHEN `GT`.         option = `GT`.
