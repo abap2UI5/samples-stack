@@ -1,11 +1,10 @@
 # Monthly dependency updates, opened as pull requests so the abaplint and
 # abap2UI5-linter gates decide whether they are safe.
 #
-# The interesting one is @abap2ui5/linter: `npm ci` reads package-lock.json,
-# so the version pinned there is the version the gate actually runs. A new
-# release reaches this corpus only when the lock moves, and this is what
-# moves it. A release that changes what a rule reports shows up as a failing
-# check on the bump pull request - which is the point.
+# @abap2ui5/linter and its render runtime are NOT among them: bump-linter.yaml
+# moves the two together every week and regenerates catalogue-derived.json with
+# them. An update from here would move the lock alone, and check-catalogue would
+# go red on it as soon as the new version reads one control differently.
 version: 2
 
 updates:
@@ -15,6 +14,9 @@ updates:
       interval: monthly
       time: "06:30"
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "@abap2ui5/linter"
+      - dependency-name: "@abap2ui5/linter-render"
     groups:
       gates:
         patterns: ["*"]
