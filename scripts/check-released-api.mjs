@@ -43,6 +43,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseJsonc } from './lib/parse-jsonc.mjs';
 
 const ROOT = process.cwd();
 const CONFIG = '.abaplint-released-api.json';
@@ -70,26 +71,6 @@ const EXPECTED = [
 ];
 
 const RULES = ['check_syntax', 'unknown_types', 'check_ddic', 'cloud_types'];
-
-function parseJsonc(text) {
-  let out = '';
-  let inString = false;
-  for (let i = 0; i < text.length; i += 1) {
-    const c = text[i];
-    const next = text[i + 1];
-    if (inString) {
-      out += c;
-      if (c === '\\') { out += next; i += 1; continue; }
-      if (c === '"') inString = false;
-      continue;
-    }
-    if (c === '"') { inString = true; out += c; continue; }
-    if (c === '/' && next === '/') { while (i < text.length && text[i] !== '\n') i += 1; out += '\n'; continue; }
-    if (c === '/' && next === '*') { i += 2; while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) i += 1; i += 1; continue; }
-    out += c;
-  }
-  return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'));
-}
 
 const packages = JSON.parse(fs.readFileSync(path.join(ROOT, '.github/packages.json'), 'utf8'));
 const dirs = new Set();

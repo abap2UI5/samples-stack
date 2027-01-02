@@ -325,6 +325,7 @@ uses a statement newer than its release, or an object of another package.
 | `check-prose-names` | every class name written in prose exists — including the sibling repositories' |
 | `check-framework-pin` | every abaplint config names the abap2UI5 branch it compiles against, and it is `main` (`702` for the 7.02 downport) — no stale feature branch, no duplicate `"branch"` key, no implicit default |
 | `check-released-api` | every package whose *Runs on* says Cloud, linted at Cloud against the released objects — an API ABAP Cloud does not release is an error |
+| `check-floor` | a package linted above the release its *Runs on* promises — `src/10`, for the sake of `src/10/02` — linted at that release without the part that needs the newer one |
 | `check-catalogue` | [`catalogue.json`](catalogue.json) and `catalogue-derived.json` still are what the generators would write — the same catalogue as data, committed for tooling that fetches one file instead of scanning the tree — and with them every package has a README row that parses, every app sits in a package, and none is missing its `@summary` or `@keywords` |
 | `create-package-branches` | rebuilds the fourteen per-package branches, each verified with abaplint at its own release before it is pushed |
 
