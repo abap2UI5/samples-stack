@@ -39,7 +39,7 @@ permissions:
 jobs:
   # npm installs a freshly published package and runs it over this
   # repository - third-party code and its install scripts. So this job has a
-  # read-only token and no credential in .git/config; the two files it
+  # read-only token and no credential in .git/config; the three files it
   # changes travel to `pr` below as an artifact.
   bump-linter:
     runs-on: ubuntu-latest
@@ -101,8 +101,15 @@ jobs:
       run: npx playwright install --with-deps chromium
     - if: steps.pin.outputs.changed == 'true'
       run: npm run check:abap2ui5
+    # catalogue-derived.json is this linter's own output over the corpus. A
+    # version that reconstructs one control more makes the committed file
+    # stale, and nobody would see it on the pull request: one opened with the
+    # workflow token starts no workflows, so check-catalogue would go red on
+    # main after the merge. Regenerated here, it is part of the bump
+    - if: steps.pin.outputs.changed == 'true'
+      run: npm run derived
 
-    - name: Hand package.json and package-lock.json over
+    - name: Hand the changed files over
       if: steps.pin.outputs.changed == 'true'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
@@ -110,11 +117,12 @@ jobs:
         path: |
           package.json
           package-lock.json
+          catalogue-derived.json
         if-no-files-found: error
         retention-days: 1
 
   # The only job with a write token, and it runs no npm and no code of the
-  # bumped package: a fresh checkout, the two files laid over it, the pull
+  # bumped package: a fresh checkout, the three files laid over it, the pull
   # request. create-pull-request authenticates with its own token input.
   pr:
     needs: bump-linter
@@ -133,7 +141,9 @@ jobs:
         name: bump-linter
         path: ${{ runner.temp }}/bump-linter
     - name: Lay the new pin over the checkout
-      run: cp "$RUNNER_TEMP/bump-linter/package.json" "$RUNNER_TEMP/bump-linter/package-lock.json" .
+      run: |
+        cd "$RUNNER_TEMP/bump-linter"
+        cp package.json package-lock.json catalogue-derived.json "$GITHUB_WORKSPACE"
 
     - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
       with:
@@ -144,4 +154,5 @@ jobs:
           Weekly move of `@abap2ui5/linter` and its render runtime
           (`${{ needs.bump-linter.outputs.runtime }}`) to the latest version on npm
           (${{ needs.bump-linter.outputs.version }}). The linter gate ran over the
-          full corpus in the workflow that opened this PR.
+          full corpus in the workflow that opened this PR, and
+          `catalogue-derived.json` was regenerated with it.

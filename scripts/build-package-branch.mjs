@@ -17,6 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { implementsApp } from './lib/scan-samples.mjs';
 
 const REPO = 'abap2UI5/samples-stack';
 const MAIN = `https://github.com/${REPO}/blob/main`;
@@ -57,7 +58,7 @@ const walk = (dir) =>
 const samples = walk(SRC)
   .filter((path) => /^z2ui5_cl_smps_app_.*\.clas\.abap$/.test(basename(path)))
   .filter((path) => basename(path) !== 'z2ui5_cl_smps_app_000.clas.abap')
-  .filter((path) => /INTERFACES\s+z2ui5_if_app\s*\./i.test(readFileSync(path, 'utf8'))).length;
+  .filter((path) => implementsApp(readFileSync(path, 'utf8'))).length;
 
 // 1. everything in src/ that is not this package, its shared dependencies or
 //    one of the always-kept root entries

@@ -27,9 +27,8 @@
  * same way, and a sample that silently carried no release would drop out of
  * every filtered list.
  *
- * NOT every sample is view code. Several here are the backend half of a
- * story - a RAP behaviour, an OData service, an APC handler - and the linter
- * finds no chain in them. Those get `noChain: true` rather than an empty
+ * A sample need not be view code. One the linter finds no chain in - none
+ * today, every app class here builds a view - gets `noChain: true` rather than an empty
  * control list, because "builds nothing" and "is not a view" are different
  * answers and a consumer must not read the first as the second.
  *

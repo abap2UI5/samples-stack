@@ -17,8 +17,8 @@
  *   abap2UI5/mcp-server   lib/examples.mjs   — the `examples` MCP tool
  *   abap2UI5/docs         scripts/link-samples.mjs — the Working Samples block
  *
- * Neither reads this repository yet. Emitting the same shape is what makes
- * that a configuration change over there rather than a second parser. And the
+ * For THIS repository both take catalogue.json today; the page keeps the shape
+ * so that one parser reads the SAMPLES.md of every repository of the family. The
  * cost of getting it wrong is not a crash: a row that does not match is a row
  * that silently is not there — which is exactly how a format change over there
  * once took mcp-server's answer to zero without an error anywhere.

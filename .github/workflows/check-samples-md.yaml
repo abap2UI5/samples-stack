@@ -1,7 +1,7 @@
 name: check-samples-md
 
-# SAMPLES.md is generated from the overview app's catalogue and the classes'
-# @keywords lines. It is committed so it can be read on GitHub without a
+# SAMPLES.md is generated from the classes - DESCRIPT, @summary, @keywords - and
+# the overview app's catalogue is only held against it. It is committed so it can be read on GitHub without a
 # checkout, which is the whole point of it - and a committed generated file is
 # a file that goes stale the first time somebody adds a sample and does not
 # rerun the generator. This is what notices.

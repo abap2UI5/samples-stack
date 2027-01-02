@@ -1,14 +1,15 @@
 /*
  * scan-samples — the one place that knows what a sample in this repository is.
  *
- * Three things read this: `check-keywords.mjs`, which insists every app says
- * what it is about, `generate-samples-md.mjs`, which writes the catalogue, and
- * `generate-derived.mjs`, which adds what the linter knows about each. They
- * have to agree on which classes are apps, where a title comes from and which
- * section a sample belongs to — abap2UI5/samples learned that the hard way and
- * says so in its AGENTS.md: two copies of this drift silently, and then the
- * catalogue and the gate simply disagree about what the repository contains
- * while both keep passing.
+ * Everything that has to know which classes are samples reads this:
+ * `generate-samples-md.mjs` and `generate-catalogue.mjs`, which write the
+ * catalogue, and `check-keywords.mjs`, `check-page-titles.mjs`,
+ * `check-overview.mjs` and `build-package-branch.mjs` (`generate-derived.mjs`
+ * takes the list from catalogue.json). They have to agree on which classes are
+ * apps, where a title comes from and which section a sample belongs to —
+ * abap2UI5/samples learned that the hard way and says so in its AGENTS.md: two
+ * copies of this drift silently, and then the catalogue and the gate simply
+ * disagree about what the repository contains while both keep passing.
  *
  * The rules, and why they are these:
  *
@@ -45,6 +46,15 @@ const tag = (xml, name) => {
   return m ? unescapeXml(m[1]) : '';
 };
 
+/**
+ * Does this source implement z2ui5_if_app? One definition for every script:
+ * four copies of it read `INTERFACES z2ui5_if_app.` and nothing else, so an
+ * app that named the interface in a chain (`INTERFACES: if_a, z2ui5_if_app.`)
+ * or with an addition (`... PARTIALLY IMPLEMENTED.`) was a helper to all of
+ * them - exempt from every check, in no catalogue, and nothing went red.
+ */
+export const implementsApp = (source) => /^\s*INTERFACES\b[^."]*\bz2ui5_if_app\b/im.test(source);
+
 /** The class DESCRIPT, split the way abap2UI5/samples splits it. */
 export function splitDescript(d) {
   const t = d.trim();
@@ -60,8 +70,8 @@ export function splitDescript(d) {
  * *OData*. Under that heading the useful title is the second half, and the
  * first is noise the heading already carried.
  *
- * Both catalogues built from this scan need that decision (SAMPLES.md and the
- * published catalogue), and two copies of it would drift the way two copies of the
+ * Both catalogues built from this scan need that decision (SAMPLES.md and
+ * catalogue.json), and two copies of it would drift the way two copies of the
  * scan itself once did. `fromSub` is for a renderer that emphasises a title
  * differently when it is a substitute — SAMPLES.md does.
  *
@@ -118,7 +128,7 @@ export function scanSamples(root) {
       cls,
       file,
       rel: path.relative(root, file).replace(/\\/g, '/'),
-      isApp: /INTERFACES\s+z2ui5_if_app\s*\./i.test(source),
+      isApp: implementsApp(source),
       descript,
       header,
       sub,
@@ -137,10 +147,10 @@ export function scanSamples(root) {
 /**
  * The overview app — the catalogue of this repository inside a system.
  *
- * An app like any other to abapGit, to the checks and to SAMPLES.md, and the
- * one app the published catalogue leaves out (AGENTS §8 says why). The
- * two generators behind that page name it from here rather than each keeping
- * a copy of the string.
+ * An app like any other to abapGit, to SAMPLES.md and to catalogue.json, and
+ * the one app the playground's catalogue page leaves out (AGENTS §8 says why).
+ * What treats it differently here names it from this constant rather than
+ * keeping a copy of the string.
  */
 export const OVERVIEW_CLASS = 'z2ui5_cl_smps_app_000';
 

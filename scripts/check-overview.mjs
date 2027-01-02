@@ -17,7 +17,8 @@
 //   5. the README's "Which package do I need?" table routes to
 //      every package exactly once                                (full tree only)
 //   6. every package's branch name in the overview is the one
-//      .github/packages.json builds                              (always)
+//      .github/packages.json builds, and every sample sits under
+//      the branch that carries it                                (always)
 //   7. the README's branch table has one row per package, with the
 //      branch, the directory and the release packages.json
 //      declares                                                  (full tree only)
@@ -54,6 +55,7 @@
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
+import { implementsApp } from './lib/scan-samples.mjs';
 
 const SRC = 'src';
 const OVERVIEW = join(SRC, 'z2ui5_cl_smps_app_000.clas.abap');
@@ -73,7 +75,7 @@ const files = walk(SRC);
 const samples = files
   .filter((path) => /^z2ui5_cl_smps_app_.*\.clas\.abap$/.test(basename(path)))
   .filter((path) => basename(path) !== basename(OVERVIEW))
-  .filter((path) => /INTERFACES\s+z2ui5_if_app\s*\./i.test(readFileSync(path, 'utf8')))
+  .filter((path) => implementsApp(readFileSync(path, 'utf8')))
   .map((path) => basename(path).replace('.clas.abap', '').toUpperCase());
 
 // every CL_SMPS_* class name the overview carries as a string literal: the
@@ -147,9 +149,35 @@ for (const name of new Set(branchLiterals)) {
   }
 }
 
+// (6), the other half: a sample is appended to the table of its package, and
+// render_package( ) shows that table under one branch name. Appended to the
+// table of ANOTHER package it is listed, its class exists and every branch
+// name is right - and the reader whose system lacks it is sent to a branch
+// that does not carry it either.
+const branchOfTable = new Map(
+  [...overview.matchAll(/branch\s+=\s+`([^`]*)`\s+samples\s+=\s+(\w+)/g)].map((m) => [m[2].toLowerCase(), m[1]]),
+);
+const tablesOfSample = new Map();
+for (const m of overview.matchAll(/classname\s*=\s*`(?:Z2UI5_)?(CL_SMPS_[A-Z0-9_]+)`\s*\)\s*INTO\s+TABLE\s+(\w+)/gi)) {
+  const name = `Z2UI5_${m[1].toUpperCase()}`;
+  tablesOfSample.set(name, [...(tablesOfSample.get(name) ?? []), m[2].toLowerCase()]);
+}
+for (const path of files.filter((file) => file.endsWith('.clas.abap'))) {
+  const name = basename(path).replace('.clas.abap', '').toUpperCase();
+  const entry = packages.find((pkg) => pkg.dir === path.split(/[\\/]/)[1]);
+  if (!entry || !samples.includes(name) || !listed.includes(name)) continue;
+  const shown = (tablesOfSample.get(name) ?? []).map((table) => branchOfTable.get(table) ?? `none (${table})`);
+  if (shown.length !== 1 || shown[0] !== entry.branch) {
+    errors.push(
+      `${name} lives in src/${entry.dir}, so ${OVERVIEW} has to list it once, under the branch ` +
+        `"${entry.branch}" - it is listed under: ${shown.join(', ') || 'no package'}`,
+    );
+  }
+}
+
 if (complete) {
   // the overview with its comments and its string literals taken out. What is
-  // left is ABAP the compiler resolves, so a Z2UI5_*_SMPS_* name in there is
+  // left is ABAP the compiler resolves, so a name of this repository in there is
   // a STATIC reference - the by-name lookups all sit inside backticks and are
   // gone by now. Template literals keep their embedded { ... } expressions,
   // which are code as well; only their literal text is dropped.
@@ -166,8 +194,7 @@ if (complete) {
   // type counts, not classes alone: a TYPE REF TO an interface, a TYPE of a
   // table, data element or CDS entity of another package takes the branch's
   // overview down exactly like a class reference does. The object name is the
-  // file name up to its first dot (abapGit's naming), the MIME and namespace
-  // files under src/ never carry a Z2UI5_..._SMPS_ name and drop out below.
+  // file name up to its first dot (abapGit's naming).
   const home = new Map(
     files
       .filter((path) => !basename(path).startsWith('package.'))
@@ -180,10 +207,12 @@ if (complete) {
   const always = /^(package\.devc\.xml|z2ui5_cl_smps_app_000\.clas\..*)$/;
 
   // ABAP is case-insensitive, so the scan is too: Z2UI5_CL_SMPS_X=>y( ) is
-  // the same static reference as z2ui5_cl_smps_x=>y( ). Classes, exception
-  // classes, interfaces, tables, data elements and CDS entities - every
-  // Z2UI5_<type>_SMPS_ object type the naming rule hands out.
-  const staticRefs = [...code.matchAll(/\bz2ui5_[a-z]{1,2}_smps_[a-z0-9_]+/gi)].map((m) => m[0].toLowerCase());
+  // the same static reference as z2ui5_cl_smps_x=>y( ). Every z2ui5_ name is
+  // looked up in the tree, whatever its type token: the pattern used to ask
+  // for _SMPS_, which the tables of src/06 and src/10 (Z2UI5_T_SLK,
+  // Z2UI5_T_SAI) do not carry. A name the tree does not have - abap2UI5's own
+  // objects - is not in `home` and drops out below.
+  const staticRefs = [...code.matchAll(/\bz2ui5_[a-z0-9_]+/gi)].map((m) => m[0].toLowerCase());
   for (const name of new Set(staticRefs)) {
     const dir = home.get(name);
     if (dir === undefined || always.test(dir)) continue;
