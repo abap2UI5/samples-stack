@@ -236,8 +236,12 @@ CLASS z2ui5_cl_smps_app_031 IMPLEMENTATION.
     " before each one
     FIELD-SYMBOLS <total> TYPE ty_s_total.
 
-    IF NOT matches( val = s_selection-agency_id && s_selection-customer_id pcre = `^\d*$` ).
-      client->message_box_display( text = `Agency and customer are numbers - leave a field empty to select all` type = `error` ).
+    " up to 6 digits, each field on its own: a longer number loses its first
+    " digits on the way into the range and would select another agency
+    IF NOT matches( val = s_selection-agency_id pcre = `^\d{0,6}$` )
+        OR NOT matches( val = s_selection-customer_id pcre = `^\d{0,6}$` ).
+      client->message_box_display( text = `Agency and customer are numbers of up to 6 digits - leave a field empty to select all`
+                                   type = `error` ).
       RETURN.
     ENDIF.
 
