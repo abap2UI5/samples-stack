@@ -66,12 +66,18 @@ ENDCLASS.
 CLASS z2ui5_cl_smps_llm_claude IMPLEMENTATION.
 
   METHOD constructor.
+    DATA temp1 TYPE string.
 
     me->http       = http.
     me->model      = model.
     me->api_key    = api_key.
     me->max_tokens = max_tokens.
-    me->path       = COND #( WHEN path IS INITIAL THEN default_path ELSE path ).
+    IF path IS INITIAL.
+      temp1 = default_path.
+    ELSE.
+      temp1 = path.
+    ENDIF.
+    me->path       = temp1.
 
   ENDMETHOD.
 
@@ -81,25 +87,52 @@ CLASS z2ui5_cl_smps_llm_claude IMPLEMENTATION.
     DATA t_header TYPE z2ui5_if_smps_llm_http=>ty_t_header.
     DATA list TYPE string.
 
-    LOOP AT messages INTO DATA(message).
-      list = list && COND string( WHEN list IS NOT INITIAL THEN `,` ) &&
+    DATA message LIKE LINE OF messages.
+      DATA temp2 TYPE string.
+    DATA temp3 TYPE string.
+    DATA body TYPE string.
+    DATA temp4 TYPE z2ui5_if_smps_llm_http=>ty_t_header.
+    DATA temp5 LIKE LINE OF temp4.
+      DATA temp6 TYPE z2ui5_if_smps_llm_http=>ty_s_header.
+    DATA response TYPE z2ui5_if_smps_llm_http=>ty_s_response.
+    DATA temp7 TYPE string_table.
+      DATA temp9 TYPE string_table.
+      DATA stop_reason TYPE string.
+    LOOP AT messages INTO message.
+      IF list IS NOT INITIAL.
+        temp2 = `,`.
+      ELSE.
+        CLEAR temp2.
+      ENDIF.
+      list = list && temp2 &&
              |\{"role":"{ z2ui5_cl_smps_llm_json=>string_escape( message-role ) }",| &&
              |"content":"{ z2ui5_cl_smps_llm_json=>string_escape( message-content ) }"\}|.
     ENDLOOP.
 
     " system is a top-level field here - there is no system role in messages
-    DATA(body) = |\{"model":"{ z2ui5_cl_smps_llm_json=>string_escape( model ) }",| &&
+    IF system IS NOT INITIAL.
+      temp3 = |"system":"{ z2ui5_cl_smps_llm_json=>string_escape( system ) }",|.
+    ELSE.
+      CLEAR temp3.
+    ENDIF.
+    body = |\{"model":"{ z2ui5_cl_smps_llm_json=>string_escape( model ) }",| &&
                  |"max_tokens":{ max_tokens },| &&
-                 COND string( WHEN system IS NOT INITIAL
-                              THEN |"system":"{ z2ui5_cl_smps_llm_json=>string_escape( system ) }",| ) &&
+                 temp3 &&
                  |"messages":[{ list }]\}|.
 
-    t_header = VALUE #( ( name = `anthropic-version` value = api_version ) ).
+    CLEAR temp4.
+    temp5-name = `anthropic-version`.
+    temp5-value = api_version.
+    INSERT temp5 INTO TABLE temp4.
+    t_header = temp4.
     IF api_key IS NOT INITIAL.
-      INSERT VALUE #( name = `x-api-key` value = api_key ) INTO TABLE t_header.
+      CLEAR temp6.
+      temp6-name = `x-api-key`.
+      temp6-value = api_key.
+      INSERT temp6 INTO TABLE t_header.
     ENDIF.
 
-    DATA(response) = http->post( path     = path
+    response = http->post( path     = path
                                  t_header = t_header
                                  body     = body ).
 
@@ -107,14 +140,19 @@ CLASS z2ui5_cl_smps_llm_claude IMPLEMENTATION.
       z2ui5_cx_smps_llm=>raise( |Messages API, HTTP { response-status }: { error_text( response-body ) }| ).
     ENDIF.
 
+    CLEAR temp7.
+    INSERT `content` INTO TABLE temp7.
+    INSERT `text` INTO TABLE temp7.
     result = z2ui5_cl_smps_llm_json=>get_string( json = response-body
-                                                 path = VALUE #( ( `content` ) ( `text` ) ) ).
+                                                 path = temp7 ).
 
     " a 200 without a text block: mostly the token limit ran out first - with
     " thinking on, before the model wrote a single word of its answer
     IF result IS INITIAL.
-      DATA(stop_reason) = z2ui5_cl_smps_llm_json=>get_string( json = response-body
-                                                              path = VALUE #( ( `stop_reason` ) ) ).
+      CLEAR temp9.
+      INSERT `stop_reason` INTO TABLE temp9.
+      stop_reason = z2ui5_cl_smps_llm_json=>get_string( json = response-body
+                                                              path = temp9 ).
       IF stop_reason = `max_tokens`.
         z2ui5_cx_smps_llm=>raise( `The model returned no text: the token limit ran out first - raise Max Tokens in the settings` ).
       ENDIF.
@@ -133,8 +171,12 @@ CLASS z2ui5_cl_smps_llm_claude IMPLEMENTATION.
 
   METHOD error_text.
 
+    DATA temp11 TYPE string_table.
+    CLEAR temp11.
+    INSERT `error` INTO TABLE temp11.
+    INSERT `message` INTO TABLE temp11.
     result = z2ui5_cl_smps_llm_json=>get_string( json = body
-                                                 path = VALUE #( ( `error` ) ( `message` ) ) ).
+                                                 path = temp11 ).
     IF result IS INITIAL.
       result = substring( val = body
                           len = nmin( val1 = strlen( body ) val2 = 300 ) ).
