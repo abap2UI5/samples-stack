@@ -67,7 +67,8 @@ CLASS z2ui5_cl_smps_app_004 IMPLEMENTATION.
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
             )->a( n = `navButtonPress` v = client->_event_nav_app_leave( )
             )->ele( `Table`
-                )->a( n = `items` v = client->_bind( t_travels ) ).
+                )->a( n = `items`      v = client->_bind( t_travels )
+                )->a( n = `noDataText` v = `No travels yet - press Regenerate Demo Data in the overview` ).
 
     table->ele( `headerToolbar`
         )->ele( `Toolbar`
@@ -143,7 +144,13 @@ CLASS z2ui5_cl_smps_app_004 IMPLEMENTATION.
     IF s_failed-travel IS NOT INITIAL.
 
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      " a travel somebody else deleted since the list was read carries
+      " no message, REPORTED stays empty - the reason is in FAILED alone
+      IF s_reported-travel IS INITIAL.
+        client->message_box_display( text = s_failed-travel type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-travel type = `error` ).
+      ENDIF.
       RETURN.
 
     ENDIF.

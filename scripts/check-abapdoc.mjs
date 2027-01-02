@@ -22,9 +22,12 @@
  * What is decided, all purely structural:
  *
  *   - a `"!` block whose next statement is a chain keyword documents nothing.
- *     Move it INTO the chain, directly before the member it documents.
+ *     Move it INTO the chain, directly before the member it documents - also
+ *     when the first member stands on the keyword's own line (`DATA: a TYPE i,`).
  *   - a `"!` block whose next line is `END OF`, `ENDCLASS`, `ENDINTERFACE` or
  *     a section start documents nothing.
+ *   - a `"!` block whose next statement declares nothing (`METHOD x.`, a
+ *     statement inside a method) documents nothing.
  *   - a `"!` block followed by a blank line or a plain `"` comment documents
  *     nothing either: "directly before" means with nothing in between (a Code
  *     Inspector run on a 7.58 system reported exactly that shape, 2026-10-04).
@@ -40,12 +43,15 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { code } from './check-atc.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
 
 const CHAIN_KEYWORD =
-  /^\s*(constants|data|types|methods|class-methods|class-data|events)\s*:\s*$/i;
+  /^\s*(constants|data|types|methods|class-methods|class-data|class-events|events)\s*:/i;
+const DECLARATION =
+  /^\s*(class|interface|constants|data|statics|types|methods|class-methods|class-data|class-events|events|interfaces|aliases)\b/i;
 const NOTHING_TO_DOCUMENT =
   /^\s*(end\s+of\b|endclass\b|endinterface\b|(public|protected|private)\s+section\b)/i;
 
@@ -73,7 +79,9 @@ for (const file of walk(SRC)) {
     // block a blank line cut off above this one (reported on its own)
     let p = i - 1;
     while (p >= 0 && (!src[p].trim() || /^\s*"/.test(src[p]))) p -= 1;
-    const prev = p >= 0 ? src[p].trim() : '';
+    // without its trailing comment, whose last character says nothing about the
+    // statement (`METHODS foo " as before.` has not ended)
+    const prev = p >= 0 ? code(src[p]).trim() : '';
 
     // the line right below the block - "directly before" means NOTHING in
     // between: a blank line or a plain `"` comment detaches the block exactly
@@ -85,7 +93,7 @@ for (const file of walk(SRC)) {
     // the statement below: skip blanks, plain comments and the rest of the block
     let n = i + 1;
     while (n < src.length && (/^\s*"/.test(src[n]) || !src[n].trim())) n += 1;
-    const next = n < src.length ? src[n].trim() : '';
+    const next = n < src.length ? code(src[n]).trim() : '';
 
     const at = `${rel}:${i + 1}`;
     if (gap) {
@@ -102,6 +110,9 @@ for (const file of walk(SRC)) {
       );
     } else if (NOTHING_TO_DOCUMENT.test(next)) {
       findings.push(`${at} — "! before \`${next}\` documents nothing`);
+    } else if (!/[:,]$/.test(prev) && !DECLARATION.test(next)) {
+      // not a chain member, so the statement below has to declare something
+      findings.push(`${at} — "! before \`${next}\` documents nothing: it declares nothing`);
     }
   });
 }

@@ -1,5 +1,5 @@
 " @keywords websocket apc amc push channel feedlistitem news popover
-" @summary connect, publish, list the active connections - no JavaScript
+" @summary connect, publish, count the active connections - no JavaScript
 CLASS z2ui5_cl_smps_app_489 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -18,6 +18,7 @@ CLASS z2ui5_cl_smps_app_489 DEFINITION PUBLIC.
     DATA connections TYPE i.
     DATA ws_message TYPE string.
     DATA ws_active TYPE abap_bool.
+    DATA ws_connect TYPE abap_bool.
     DATA ws_status TYPE string.
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
@@ -72,6 +73,9 @@ CLASS z2ui5_cl_smps_app_489 IMPLEMENTATION.
       model_init( ).
       view_display( ).
     ELSEIF client->check_on_navigated( ).
+      " the new view brings a new Websocket control and with it a new
+      " connection - counted before it connects, as on init
+      connections = z2ui5_cl_smps_app_489_ws=>get_active_connections( ).
       view_display( ).
     ELSEIF client->check_on_event( ).
       on_event( ).
@@ -128,12 +132,12 @@ CLASS z2ui5_cl_smps_app_489 IMPLEMENTATION.
 
     " The connection itself: an invisible control that writes each inbound
     " message into WS_MESSAGE and raises WS_RECEIVED so the app can process
-    " it. Built generically rather than through _z2ui5( )->websocket( ),
-    " because that builder method predates the control's error event.
+    " it. A custom control of abap2UI5, written like any other element: its
+    " name, the z2ui5 namespace and its attributes.
     page->ele( n = `Websocket` ns = `z2ui5`
         )->a( n = `path`        v = `/sap/bc/apc/sap/z2ui5_apc_smp_2`
         )->a( n = `value`       v = client->_bind( ws_message )
-        )->a( n = `checkActive` v = client->_bind( ws_active )
+        )->a( n = `checkActive` v = client->_bind( ws_connect )
         )->a( n = `received`    v = client->_event( `WS_RECEIVED` )
         )->a( n = `error`       v = client->_event(
                                         val   = `WS_ERROR`
@@ -163,20 +167,21 @@ CLASS z2ui5_cl_smps_app_489 IMPLEMENTATION.
         )->a( n = `headerText` v = `News`
         )->a( n = `items`      v = client->_bind( t_news )
         )->ele( `FeedListItem`
-            )->a( n = `sender`   v = `{AUTHOR}`
-            )->a( n = `showIcon` b = abap_false
-            )->a( n = `text`     v = `{TEXT}` ).
+            )->a( n = `sender`       v = `{AUTHOR}`
+            )->a( n = `senderActive` b = abap_false
+            )->a( n = `showIcon`     b = abap_false
+            )->a( n = `text`         v = `{TEXT}` ).
 
     DATA(footer) = page->ele( `footer` )->ele( `OverflowToolbar` ).
     footer->ele( n = `InfoLabel` ns = `tnt`
         )->a( n = `text`        v = client->_bind( connections )
         )->a( n = `colorScheme` v = `7`
-        " abap2ui5lint-disable-next-line member-too-new -- sap.tnt.InfoLabel icon is @since 1.74; this package needs 7.40 SP08 and a UI5 with sap.tnt anyway, and the label without its icon would not show what the sample shows
+        " abap2ui5lint-disable-next-line member-too-new -- sap.tnt.InfoLabel icon is @since 1.74; this package needs 7.50 and a UI5 with sap.tnt anyway, and the label without its icon would not show what the sample shows
         )->a( n = `icon`        v = `sap-icon://connected` ).
 
-    " Bound to the control's checkActive, so pressing it opens or
-    " closes the connection in the browser right away; the roundtrip only
-    " brings the counter and the label up to date.
+    " The button carries what the user wants (WS_ACTIVE), the control's
+    " checkActive what the app has answered (WS_CONNECT): the connection
+    " opens or closes with the response, after the roundtrip has counted.
     footer->tag( `ToggleButton`
         )->a( n = `press`   v = client->_event( `TOGGLE_CONNECTION` )
         )->a( n = `text`    v = client->_bind( ws_status )
@@ -264,12 +269,17 @@ CLASS z2ui5_cl_smps_app_489 IMPLEMENTATION.
 
         " a FeedListItem renders its text as FormattedText, and this text
         " was typed by whoever is on the channel - escaped, so a posted <a>
-        " or <strong> reaches the other sessions as the text it is
+        " or <strong> reaches the other sessions as the text it is.
+        "
+        " The newest first, and no more than 100: a list binding shows the
+        " first 100 rows of its model (UI5's default size limit), so an item
+        " appended behind them would never appear
         INSERT VALUE ty_s_news(
             text   = html_escape( json_get_string( json = ws_message
                                                    name = `text` ) )
             author = json_get_string( json = ws_message
-                                      name = `author` ) ) INTO TABLE t_news.
+                                      name = `author` ) ) INTO t_news INDEX 1.
+        DELETE t_news FROM 101 TO lines( t_news ).
 
     ENDCASE.
 
@@ -384,14 +394,17 @@ CLASS z2ui5_cl_smps_app_489 IMPLEMENTATION.
 
   METHOD on_event_toggle.
 
-    " The ToggleButton binds WS_ACTIVE, so the control has already
-    " opened or closed the connection client-side when this event arrives -
-    " only the counter and the label are left to sort out.
+    " The ToggleButton has written WS_ACTIVE; WS_CONNECT hands it on to the
+    " control, which opens or closes the connection with this response.
+    ws_connect = ws_active.
     IF ws_active = abap_true.
 
-      " Reconnecting needs no counting here either: __NEW_CONNECTION__
-      " comes back through the reopened connection and adds us.
-      ws_status = `Connected`.
+      " Whoever came or went while we were disconnected was broadcast
+      " without us, so the count is read anew - before the control connects,
+      " as on init: __NEW_CONNECTION__ comes back through the reopened
+      " connection and adds us.
+      connections = z2ui5_cl_smps_app_489_ws=>get_active_connections( ).
+      ws_status   = `Connected`.
 
     ELSE.
 
@@ -407,8 +420,9 @@ CLASS z2ui5_cl_smps_app_489 IMPLEMENTATION.
 
   METHOD on_event_error.
 
-    ws_active = abap_false.
-    ws_status = `Disconnected`.
+    ws_active  = abap_false.
+    ws_connect = abap_false.
+    ws_status  = `Disconnected`.
     " The connection is down, so the count can no longer be maintained from
     " the broadcasts - read it from the channel instead.
     connections = z2ui5_cl_smps_app_489_ws=>get_active_connections( ).
@@ -445,6 +459,7 @@ CLASS z2ui5_cl_smps_app_489 IMPLEMENTATION.
     " when the APC handler broadcasts __NEW_CONNECTION__ back to us.
     connections = z2ui5_cl_smps_app_489_ws=>get_active_connections( ).
     ws_active   = abap_true.
+    ws_connect  = abap_true.
     ws_status   = `Connected`.
 
   ENDMETHOD.

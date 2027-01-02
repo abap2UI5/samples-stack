@@ -1,5 +1,5 @@
-" @keywords odata model service entityset switch_default_model_path external binding
-" @summary one table bound to each, column headers from the metadata
+" @keywords odata model service entityset set_odata_model named model external binding
+" @summary one table bound to each, the first with its column headers from the metadata
 CLASS z2ui5_cl_smps_app_315 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -29,8 +29,9 @@ CLASS z2ui5_cl_smps_app_315 IMPLEMENTATION.
               )->a( n = `navButtonPress` v = client->_event_nav_app_leave( ) ).
 
       DATA(tab) = page->ele( `Table`
-          )->a( n = `items`   v = `{TRAVEL>/Currency}`
-          )->a( n = `growing` b = abap_true ).
+          )->a( n = `items`      v = `{TRAVEL>/Currency}`
+          )->a( n = `growing`    b = abap_true
+          )->a( n = `noDataText` v = `No data - is the OData service /DMO/API_TRAVEL_U_V2 published?` ).
 
       tab->ele( `headerToolbar`
           )->ele( `Toolbar`
@@ -68,8 +69,9 @@ CLASS z2ui5_cl_smps_app_315 IMPLEMENTATION.
                       )->a( n = `text` v = `{TRAVEL>CurrencyISOCode}` ).
 
       tab = page->ele( `Table`
-          )->a( n = `items`   v = `{FLIGHT>/Airport}`
-          )->a( n = `growing` b = abap_true ).
+          )->a( n = `items`      v = `{FLIGHT>/Airport}`
+          )->a( n = `growing`    b = abap_true
+          )->a( n = `noDataText` v = `No data - is the OData service /DMO/UI_FLIGHT_R_V2 published?` ).
 
       tab->ele( `headerToolbar`
           )->ele( `Toolbar`

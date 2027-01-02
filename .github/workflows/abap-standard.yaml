@@ -1,8 +1,8 @@
 name: abap-standard
 
-# Syntax check against the on-premise release. Unlike the samples repository
-# there is no abap-702 counterpart: EML requires ABAP Platform >= 1909, so
-# this repository is not downported (see abaplint.jsonc).
+# Syntax check of the whole tree against the on-premise release (v757, see
+# abaplint.jsonc). The packages that have a 7.02 form are checked once more
+# downported, by check-702.
 
 on:
   pull_request:

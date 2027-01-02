@@ -31,7 +31,7 @@ message arrive in both at once.
 
 | Object | Role |
 |---|---|
-| [`489`](z2ui5_cl_smps_app_489.clas.abap) | the app — connect, publish, list the active connections |
+| [`489`](z2ui5_cl_smps_app_489.clas.abap) | the app — connect, publish, count the active connections |
 | [`489_ws`](z2ui5_cl_smps_app_489_ws.clas.abap) | the APC handler, `CL_APC_WSP_EXT_STATELESS_BASE` |
 | `Z2UI5_AMC_SMP_2` | the messaging channel, `/news_feed` |
 | `Z2UI5_APC_SMP_2` | the push channel and its ICF node |

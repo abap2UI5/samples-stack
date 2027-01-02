@@ -232,10 +232,13 @@ CLASS z2ui5_cl_smps_app_010 IMPLEMENTATION.
     IF has_draft = abap_false.
 
       " no draft yet: the draft action Edit copies the active instance
-      " into a new draft instance
+      " into a new draft instance. preserve_changes: has_draft is as old as
+      " the list on the screen - a draft created elsewhere since then makes
+      " Edit fail instead of being overwritten with the active data
       MODIFY ENTITIES OF z2ui5_r_smps_trd
         ENTITY travel
-          EXECUTE Edit FROM VALUE #( ( %key-traveluuid = uuid ) )
+          EXECUTE Edit FROM VALUE #( ( %key-traveluuid         = uuid
+                                       %param-preserve_changes = abap_true ) )
         FAILED s_failed
         REPORTED s_reported.
 
@@ -253,7 +256,10 @@ CLASS z2ui5_cl_smps_app_010 IMPLEMENTATION.
 
     IF s_failed-travel IS NOT INITIAL.
 
+      " the draft may have come or gone since the list was read - read it
+      " again, so the next press runs the right one of the two actions
       ROLLBACK ENTITIES.
+      data_read( ).
       client->message_box_display( text = s_reported-travel type = `error` ).
       RETURN.
 
@@ -364,6 +370,18 @@ CLASS z2ui5_cl_smps_app_010 IMPLEMENTATION.
         RETURN.
     ENDTRY.
 
+    " a DatePicker that cannot read the typed text binds that text as it is,
+    " and a move to a date field takes its first 8 characters without an
+    " exception. 8 digits that are no date have the day number 0. Empty is
+    " fine, a draft may be incomplete
+    LOOP AT VALUE string_table( ( s_draft-begin_date ) ( s_draft-end_date ) ) INTO DATA(date).
+      IF date IS NOT INITIAL AND ( strlen( date ) <> 8 OR date CN `0123456789` OR CONV i( CONV d( date ) ) = 0 ).
+        client->message_box_display( text = |'{ date }' is not a date - pick one from the calendar|
+                                     type = `error` ).
+        RETURN.
+      ENDIF.
+    ENDLOOP.
+
     MODIFY ENTITIES OF z2ui5_r_smps_trd
       ENTITY travel
         UPDATE FIELDS ( agencyid customerid begindate enddate bookingfee currencycode description )
@@ -409,13 +427,15 @@ CLASS z2ui5_cl_smps_app_010 IMPLEMENTATION.
     ENDIF.
     DATA(s_result) = t_result[ 1 ].
 
+    " an initial date is `00000000`, which a DatePicker shows as it is - a date
+    " the draft does not have yet has to reach the popup as an empty string
     s_draft = VALUE #(
       travel_uuid = uuid
       travel_id   = |{ s_result-travelid ALPHA = OUT }|
       agency_id   = |{ s_result-agencyid ALPHA = OUT }|
       customer_id = |{ s_result-customerid ALPHA = OUT }|
-      begin_date  = |{ s_result-begindate }|
-      end_date    = |{ s_result-enddate }|
+      begin_date  = COND #( WHEN s_result-begindate IS NOT INITIAL THEN |{ s_result-begindate }| )
+      end_date    = COND #( WHEN s_result-enddate IS NOT INITIAL THEN |{ s_result-enddate }| )
       booking_fee = |{ s_result-bookingfee }|
       currency    = |{ s_result-currencycode }|
       description = |{ s_result-description }| ).
@@ -498,11 +518,13 @@ CLASS z2ui5_cl_smps_app_010 IMPLEMENTATION.
             )->tag( `Label`
                 )->a( n = `text` v = `Agency ID`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_draft-agency_id )
+                )->a( n = `value`     v = client->_bind( s_draft-agency_id )
+                )->a( n = `maxLength` v = `6`
             )->tag( `Label`
                 )->a( n = `text` v = `Customer ID`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_draft-customer_id )
+                )->a( n = `value`     v = client->_bind( s_draft-customer_id )
+                )->a( n = `maxLength` v = `6`
             )->tag( `Label`
                 )->a( n = `text` v = `Begin Date`
             )->tag( `DatePicker`
@@ -520,11 +542,13 @@ CLASS z2ui5_cl_smps_app_010 IMPLEMENTATION.
             )->tag( `Label`
                 )->a( n = `text` v = `Currency`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_draft-currency )
+                )->a( n = `value`     v = client->_bind( s_draft-currency )
+                )->a( n = `maxLength` v = `5`
             )->tag( `Label`
                 )->a( n = `text` v = `Description`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( s_draft-description ) ).
+                )->a( n = `value`     v = client->_bind( s_draft-description )
+                )->a( n = `maxLength` v = `60` ).
 
     dialog->ele( `buttons`
         )->tag( `Button`

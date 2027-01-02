@@ -143,19 +143,26 @@ CLASS z2ui5_cl_smps_app_014 IMPLEMENTATION.
     DATA(content) = page->ele( `VBox`
         )->a( n = `class` v = `sapUiSmallMarginBeginEnd` ).
 
-    content->tag( `Input`
-        )->a( n = `value`       v = client->_bind( system_prompt )
-        )->a( n = `placeholder` v = `Optional system prompt - how the assistant should behave`
-        )->a( n = `class`       v = `sapUiSmallMarginBottom` ).
+    content->tag( `Label`
+        )->a( n = `text`     v = `System Prompt`
+        )->a( n = `labelFor` v = `system_prompt`
+        )->tag( `Input`
+            )->a( n = `id`          v = `system_prompt`
+            )->a( n = `value`       v = client->_bind( system_prompt )
+            )->a( n = `placeholder` v = `Optional - how the assistant should behave`
+            )->a( n = `class`       v = `sapUiSmallMarginBottom` ).
 
     " the typed text leaves the browser as the event argument - the
-    " FeedInput clears itself after post, so its value is not bound
+    " FeedInput clears itself after post, so its value is not bound. It is
+    " read from the CONTROL ($source): the value PARAMETER of post went
+    " through an HTML sanitizer, which turns a & b into a &amp; b and cuts
+    " IF a<b THEN off after the a - the model would answer another question
     content->tag( `FeedInput`
         )->a( n = `placeholder` v = `Ask the language model something...`
         )->a( n = `icon`        v = `sap-icon://customer`
         )->a( n = `enabled`     v = |\{= ${ client->_bind( configured ) } && !${ client->_bind( busy ) } \}|
         )->a( n = `post`        v = client->_event( val = `POST`
-                                                    arg = `${$parameters>/value}` ) ).
+                                                    arg = `${$source>/value}` ) ).
 
     content->ele( `List`
         )->a( n = `items`              v = client->_bind( t_feed )
@@ -227,9 +234,15 @@ CLASS z2ui5_cl_smps_app_014 IMPLEMENTATION.
 
     busy = abap_false.
 
-    " the newest max_history messages, still oldest first
+    " the newest max_history messages, still oldest first - and starting
+    " with a question: questions and answers alternate, so a window cut by
+    " count alone opens with an answer from the 11th question on, and a
+    " conversation that starts with the assistant is refused by Anthropic
     DATA(first) = nmax( val1 = 1 val2 = lines( t_history ) - max_history + 1 ).
     LOOP AT t_history INTO DATA(message) FROM first.
+      IF t_send IS INITIAL AND message-role <> z2ui5_if_smps_llm=>cs_role-user.
+        CONTINUE.
+      ENDIF.
       INSERT message INTO TABLE t_send.
     ENDLOOP.
 

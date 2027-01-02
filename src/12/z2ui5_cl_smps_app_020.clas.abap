@@ -190,7 +190,13 @@ CLASS z2ui5_cl_smps_app_020 IMPLEMENTATION.
 
     IF s_failed-request IS NOT INITIAL.
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-request type = `error` ).
+      " decided in another session meanwhile: the feature control refuses,
+      " and may do so without a message - then only FAILED says why
+      IF s_reported-request IS INITIAL.
+        client->message_box_display( text = s_failed type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-request type = `error` ).
+      ENDIF.
       RETURN.
     ENDIF.
 
@@ -211,7 +217,13 @@ CLASS z2ui5_cl_smps_app_020 IMPLEMENTATION.
 
     IF s_failed-request IS NOT INITIAL.
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-request type = `error` ).
+      " decided in another session meanwhile: the feature control refuses,
+      " and may do so without a message - then only FAILED says why
+      IF s_reported-request IS INITIAL.
+        client->message_box_display( text = s_failed type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-request type = `error` ).
+      ENDIF.
       RETURN.
     ENDIF.
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /*
- * check-atc — two findings a sample can ship that no gate here could see.
+ * check-atc — three findings a sample can ship that no gate here could see.
  *
- * Both come from the same place: abaplint models neither, so a sample passes
+ * All come from the same place: abaplint models none of them, so a sample passes
  * every gate in this repository and the problem surfaces on the system
  * somebody installed it on. That is worse than a missing sample - it is the
  * code they copied because it was published as the way to do the thing.
@@ -38,8 +38,9 @@
  *
  *    It is a CHARACTER literal, so a formal parameter typed `string` - the
  *    view builder's `v`, for one - answers `'...'(001) is not type-compatible
- *    with formal parameter V`, a SYNTAX_ERROR of the whole class. None here today; the rule travels with its two siblings, because any
- *    sample that picks up a text symbol picks up the trap with it.
+ *    with formal parameter V`, a SYNTAX_ERROR of the whole class. None here
+ *    today; the rule travels with its two siblings, because any sample that
+ *    picks up a text symbol picks up the trap with it.
  *
  *    A PARAMETER binding only: `lv_x = 'y'(001).` is an assignment and a plain
  *    conversion, and a symbol inside a string template sits in a general
@@ -111,10 +112,12 @@ function statements(source) {
 }
 
 /* Statements that write sy-subrc and so end an ASSIGN's claim on it.
- * Deliberately short and deliberately over-broad: one missing from the list
- * makes the scan report MORE, which a reader catches, rather than less. */
+ * Deliberately short: one missing from the list makes the scan report MORE,
+ * which a reader catches, rather than less. APPEND and DESCRIBE were on it and
+ * are not any more - neither writes sy-subrc, so a test behind one of them
+ * still reads what the ASSIGN left. */
 const SETS_SUBRC =
-  /^(read\s+table|select|loop\s+at|find|replace|call\s+function|call\s+method|delete|insert|modify|append|split|open\s+dataset|authority-check|import|export|describe|search|get\s+parameter|set\s+parameter)\b/i;
+  /^(read\s+table|select|loop\s+at|find|replace|call\s+function|call\s+method|delete|insert|modify|split|open\s+dataset|authority-check|import|export|search|get\s+parameter|set\s+parameter)\b/i;
 
 /* A text symbol wherever it stands - three alphanumeric characters, not
  * three digits: 'Save'(A01) is one too. Whether it is a PARAMETER is decided

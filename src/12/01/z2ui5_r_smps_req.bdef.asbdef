@@ -30,6 +30,8 @@ etag master LastChangedAt
   // filled by the managed runtime from the @Semantics annotations of the CDS
   field ( readonly ) CreatedBy, CreatedAt, LastChangedAt;
 
+  // mandatory is a hint to whoever builds a UI on this - the runtime checks
+  // nothing for it, and Title has no validation: an empty title is saved
   field ( mandatory ) Title;
 
   determination setInitialStatus on modify { create; }
@@ -37,7 +39,7 @@ etag master LastChangedAt
   validation validateQuantity on save { create; update; field Quantity; }
 
   // runs the validation NOW, without saving - the caller gets its messages
-  // in REPORTED while the user is still typing
+  // in REPORTED while the user is still editing
   determine action checkRequest { validation validateQuantity; }
 
   action ( features : instance ) approve result [1] $self;

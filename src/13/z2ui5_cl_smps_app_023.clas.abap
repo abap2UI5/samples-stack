@@ -105,7 +105,7 @@ CLASS z2ui5_cl_smps_app_023 IMPLEMENTATION.
             )->tag( `Label`
                 )->a( n = `text` v = `Attachment`
             )->tag( `Text`
-                )->a( n = `text` v = `products.xlsx - four products, written with XCO` ).
+                )->a( n = `text` v = `products.xlsx - three products, written with XCO` ).
 
     page->ele( `footer`
         )->ele( `OverflowToolbar`
@@ -128,7 +128,7 @@ CLASS z2ui5_cl_smps_app_023 IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " the attachment - written exactly as z2ui5_cl_smps_app_022 writes it
+    " the attachment - written with the helper z2ui5_cl_smps_app_022 exports with
     DATA(xlsx) = z2ui5_cl_smps_xlsx=>write( VALUE #(
         ( a = `Product` b = `Quantity` c = `Price` d = `Currency` )
         ( a = `Notebook` b = `2` c = `899.00` d = `EUR` )
@@ -137,6 +137,9 @@ CLASS z2ui5_cl_smps_app_023 IMPLEMENTATION.
 
     TRY.
         DATA(mail) = cl_bcs_mail_message=>create_instance( ).
+        " From and To are typed on the screen to keep the sample short. A real
+        " app takes the sender from its configuration and checks the recipient -
+        " otherwise every user can send as anybody, to anybody
         mail->set_sender( CONV #( sender ) ).
         mail->add_recipient( CONV #( recipient ) ).
         mail->set_subject( CONV #( subject ) ).

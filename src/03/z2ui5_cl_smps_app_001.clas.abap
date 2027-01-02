@@ -60,6 +60,8 @@ CLASS z2ui5_cl_smps_app_001 IMPLEMENTATION.
 
   METHOD view_display.
 
+    " maxLength: the key has 8 digits, and a longer number loses its leading
+    " digits in the move to it - Read would answer with a different travel
     DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
@@ -79,6 +81,7 @@ CLASS z2ui5_cl_smps_app_001 IMPLEMENTATION.
                     )->tag( `Label`
                         )->a( n = `text` v = `Travel ID`
                     )->tag( `Input`
+                        )->a( n = `maxLength`   v = `8`
                         )->a( n = `placeholder` v = `No travel in the table - press Regenerate Demo Data in the overview`
                         )->a( n = `value`       v = client->_bind( travel_id )
                     )->tag( `Button`

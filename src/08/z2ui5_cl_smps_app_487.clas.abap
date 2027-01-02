@@ -74,6 +74,9 @@ CLASS z2ui5_cl_smps_app_487 IMPLEMENTATION.
         )->a( n = `visible` v = `{= !!$` && client->_bind( message-text ) && ` }` ).
     vbox->tag( `Text`
         )->a( n = `text` v = `The magic key is: abap2UI5` ).
+    vbox->tag( `Label`
+        )->a( n = `text`     v = `Magic key`
+        )->a( n = `labelFor` v = `inputApp` ).
     vbox->tag( `Input`
         )->a( n = `id`          v = `inputApp`
         )->a( n = `placeholder` v = `Enter magic key`

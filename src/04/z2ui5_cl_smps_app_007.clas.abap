@@ -6,7 +6,8 @@
 "!
 "!     MODIFY ENTITIES OF z2ui5_r_smps_trd
 "!       ENTITY travel
-"!         EXECUTE Edit FROM VALUE #( ( %key-traveluuid = uuid ) )
+"!         EXECUTE Edit FROM VALUE #( ( %key-traveluuid         = uuid
+"!                                      %param-preserve_changes = abap_true ) )
 "!       FAILED s_failed
 "!       REPORTED s_reported.
 "!
@@ -16,11 +17,13 @@
 "! back. Without the second column a press on Resume looks like nothing
 "! happened at all.
 "!
-"! Worth knowing: a draft action takes the key and nothing else. Which of the
-"! two instances it addresses is part of the action - Edit always starts from
-"! the active one, Resume from the draft - so there is no %is_draft here. And
-"! Edit on an instance that already has a draft fails, which is why this sample
-"! asks first (sample 06) and calls Resume instead.
+"! Worth knowing: which of the two instances a draft action addresses is part
+"! of the action - Edit always starts from the active one, Resume from the
+"! draft - so there is no %is_draft here. And an Edit on an instance that
+"! already has a draft OVERWRITES that draft with the active data, unless
+"! preserve_changes is set: then it fails and the draft survives. The sample
+"! asks first (sample 06) and calls Resume, but the answer is as old as the
+"! list on the screen - preserve_changes covers the time in between.
 CLASS z2ui5_cl_smps_app_007 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -149,11 +152,15 @@ CLASS z2ui5_cl_smps_app_007 IMPLEMENTATION.
     IF has_draft = abap_false.
 
       " No draft yet. Edit copies the active instance into a new draft.
-      " Only the key is passed: a draft action already knows which of the
-      " two instances it works on - Edit always starts from the active one.
+      " No %is_draft: a draft action already knows which of the two
+      " instances it works on - Edit always starts from the active one.
+      " preserve_changes: has_draft is as old as the list on the screen. If
+      " a draft was created in another tab since, Edit fails - without the
+      " parameter it would overwrite that draft with the active data.
       MODIFY ENTITIES OF z2ui5_r_smps_trd
         ENTITY travel
-          EXECUTE Edit FROM VALUE #( ( %key-traveluuid = uuid ) )
+          EXECUTE Edit FROM VALUE #( ( %key-traveluuid         = uuid
+                                       %param-preserve_changes = abap_true ) )
         FAILED s_failed
         REPORTED s_reported.
 
@@ -162,10 +169,10 @@ CLASS z2ui5_cl_smps_app_007 IMPLEMENTATION.
 
     ELSE.
 
-      " A draft already exists - Edit would fail here. Resume reactivates
-      " the existing draft instead, so the user continues exactly where the
-      " last session ended. Again only the key: Resume addresses the draft
-      " by definition.
+      " A draft already exists - Edit is not the way in any more. Resume
+      " reactivates the existing draft, so the user continues exactly where
+      " the last session ended. Only the key: Resume addresses the draft by
+      " definition.
       MODIFY ENTITIES OF z2ui5_r_smps_trd
         ENTITY travel
           EXECUTE Resume FROM VALUE #( ( %key-traveluuid = uuid ) )
@@ -182,7 +189,10 @@ CLASS z2ui5_cl_smps_app_007 IMPLEMENTATION.
 
     IF s_failed-travel IS NOT INITIAL.
 
+      " the draft may have come or gone since the list was read - read it
+      " again, so the button offers what is possible now
       ROLLBACK ENTITIES.
+      data_read( ).
       client->message_box_display( text = s_reported-travel type = `error` ).
       RETURN.
 

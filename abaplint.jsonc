@@ -4,14 +4,15 @@
     // z2ui5_cl_smps_evt_tck is a RAP business event handler. Its two
     // constructs - CLASS ... DEFINITION PUBLIC FOR EVENTS OF <entity> in the
     // global class and METHODS ... FOR ENTITY EVENT <evt> FOR <entity>~<evt>
-    // in the handler pool - have no grammar in abaplint, so the class pool
-    // does not parse. Every finding on the two ABAP files is a consequence
+    // in the handler pool - are newer than the v757 this tree is linted at
+    // (abaplint parses FOR EVENTS OF from v758 on), so the class pool does
+    // not parse. Every finding on the two ABAP files is a consequence
     // of that parse failure, not of the ABAP. The structure error comes from
     // the parser itself rather than from a rule, so a per rule "exclude"
     // cannot reach it and the whole file has to be silenced. Scoped to the
     // ABAP: the class .clas.xml is not listed, so object_naming and
-    // xml_consistency still cover the object. Drop this once abaplint parses
-    // the RAP event syntax.
+    // xml_consistency still cover the object. Drop this once the tree is
+    // linted at v758 or newer.
     "noIssues": [
       "z2ui5_cl_smps_evt_tck\\.clas\\.abap$",
       "z2ui5_cl_smps_evt_tck\\.clas\\.locals_imp\\.abap$"
@@ -31,8 +32,9 @@
     }
   ],
   "syntax": {
-    // EML (READ/MODIFY/COMMIT ENTITIES) requires ABAP Platform >= 1909,
-    // therefore this sample is not downported like the other repositories
+    // EML (READ/MODIFY/COMMIT ENTITIES) requires ABAP Platform >= 1909, so
+    // the whole tree is linted at v757. What has a 7.02 form is downported and
+    // linted at v702 on top - .github/abaplint/abap_702.jsonc
     "version": "v757",
     // the RAP business object /DMO/I_TRAVEL_M of the SAP flight reference
     // scenario is not part of the dependencies, only Z2UI5* objects are
@@ -369,9 +371,7 @@
       "ignoreKeywords": []
     },
     // A RAP behavior implementation is called by the runtime, never from
-    // ABAP, so every handler in a bp_ pool reads as unused - and so does a
-    // variable a RAISE ENTITY EVENT consumes, which abaplint has no grammar
-    // for.
+    // ABAP, so every handler in a bp_ pool reads as unused.
     "unused_methods": {
       "exclude": [
         "z2ui5_cl_smps_bp_[a-z]+\\.clas\\.locals_imp\\."

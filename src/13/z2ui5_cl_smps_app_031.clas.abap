@@ -17,8 +17,10 @@
 "!         AND BeginDate  IN @t_begin
 "!       INTO TABLE @DATA(t_result).
 "!
-"! The export writes what the report shows, not a second SELECT, so the file
-"! and the screen cannot disagree. Reads the travels of package 03.
+"! The export writes the rows the report shows, not a second SELECT, so the
+"! file and the screen cannot disagree about which travels there are. It has
+"! one column less: the helper writes six, and the agency is the one left
+"! out. Reads the travels of package 03.
 CLASS z2ui5_cl_smps_app_031 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -59,6 +61,13 @@ CLASS z2ui5_cl_smps_app_031 DEFINITION PUBLIC.
     METHODS data_search.
     METHODS data_export.
     METHODS on_event.
+
+    "! an empty date is valid, it leaves that side of the window open
+    METHODS date_is_valid
+      IMPORTING
+        val           TYPE string
+      RETURNING
+        VALUE(result) TYPE abap_bool.
 
   PRIVATE SECTION.
 ENDCLASS.
@@ -140,9 +149,13 @@ CLASS z2ui5_cl_smps_app_031 IMPLEMENTATION.
                     )->a( n = `text`  v = `Reset`
                     )->a( n = `class` v = `sapUiTinyMarginBegin` ).
 
+    " growing, because a list binding without it stops at the 100 entries of the
+    " UI5 model size limit - every row after that would be dropped silently
     DATA(table) = page->ele( `Table`
-        )->a( n = `items`      v = client->_bind( t_travels )
-        )->a( n = `noDataText` v = `No travel matches the selection` ).
+        )->a( n = `items`            v = client->_bind( t_travels )
+        )->a( n = `growing`          b = abap_true
+        )->a( n = `growingThreshold` v = `100`
+        )->a( n = `noDataText`       v = `No travel matches the selection` ).
     table->ele( `headerToolbar`
         )->ele( `Toolbar`
             )->tag( `Title`
@@ -236,8 +249,25 @@ CLASS z2ui5_cl_smps_app_031 IMPLEMENTATION.
     " before each one
     FIELD-SYMBOLS <total> TYPE ty_s_total.
 
-    IF NOT matches( val = s_selection-agency_id && s_selection-customer_id pcre = `^\d*$` ).
-      client->message_box_display( text = `Agency and customer are numbers - leave a field empty to select all` type = `error` ).
+    " at most six digits, the length of both fields: a seventh would be cut off
+    " on the left by the assignment below, and the report would show another agency
+    IF NOT matches( val = s_selection-agency_id pcre = `^\d{0,6}$` )
+        OR NOT matches( val = s_selection-customer_id pcre = `^\d{0,6}$` ).
+      client->message_box_display( text = `Agency and customer are numbers of up to 6 digits - leave a field empty to select all`
+                                   type = `error` ).
+      RETURN.
+    ENDIF.
+
+    " a DatePicker hands over what it cannot parse as it was typed
+    IF NOT date_is_valid( s_selection-begin_from ) OR NOT date_is_valid( s_selection-begin_to ).
+      client->message_box_display( text = `The begin date is no valid date - leave a field empty for an open window` type = `error` ).
+      RETURN.
+    ENDIF.
+
+    " as on a selection screen: an interval the wrong way round is a mistake to
+    " report, not a selection that finds nothing
+    IF s_selection-begin_to IS NOT INITIAL AND s_selection-begin_from > s_selection-begin_to.
+      client->message_box_display( text = `Begin date: from is later than to` type = `error` ).
       RETURN.
     ENDIF.
 
@@ -303,6 +333,19 @@ CLASS z2ui5_cl_smps_app_031 IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD date_is_valid.
+
+    IF val IS INITIAL.
+      result = abap_true.
+    ELSEIF matches( val = val pcre = `^\d{8}$` ).
+      " 20260230 has the right shape and is still no date - a date that is not
+      " valid converts to the day number 0
+      result = xsdbool( CONV i( CONV d( val ) ) <> 0 ).
+    ENDIF.
+
+  ENDMETHOD.
+
+
   METHOD data_export.
 
     IF t_travels IS INITIAL.
@@ -310,9 +353,10 @@ CLASS z2ui5_cl_smps_app_031 IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " the rows on the screen, not a second SELECT - the file shows exactly
-    " what the user looked at. Six columns, A to F, as z2ui5_cl_smps_xlsx
-    " writes them
+    " the rows on the screen, not a second SELECT - the file holds the very
+    " travels the user looked at. Six columns, A to F, are what
+    " z2ui5_cl_smps_xlsx writes; the screen has seven, and the agency is the
+    " one that stays out
     DATA(t_cells) = VALUE z2ui5_cl_smps_xlsx=>ty_t_row(
         ( a = `Travel` b = `Customer` c = `Begin Date` d = `End Date` e = `Total Price` f = `Status` ) ).
     LOOP AT t_travels INTO DATA(travel).

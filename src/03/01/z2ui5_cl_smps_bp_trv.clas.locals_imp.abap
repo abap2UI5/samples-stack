@@ -11,6 +11,9 @@ CLASS lhc_travel DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS setinitialvalues FOR DETERMINE ON MODIFY
       IMPORTING keys FOR travel~setinitialvalues.
 
+    METHODS calculatetotalprice FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR travel~calculatetotalprice.
+
     METHODS validatecustomer FOR VALIDATE ON SAVE
       IMPORTING keys FOR travel~validatecustomer.
 
@@ -62,7 +65,9 @@ CLASS lhc_travel IMPLEMENTATION.
     " MAPPED, which is where the caller reads the new key from.
     " Good enough for a sample: a productive business object would use a
     " number range object instead of MAX( ), which is not safe against two
-    " users creating at the very same moment.
+    " users creating at the very same moment. MAX( ) does not see the
+    " transactional buffer either: two CREATE statements before one COMMIT
+    " get the same number - put all rows into one CREATE, as the demo data does.
     SELECT SINGLE FROM z2ui5_t_smps_trv                 "#EC CI_NOWHERE
       FIELDS MAX( travel_id )
       INTO @DATA(max_id).
@@ -111,6 +116,30 @@ CLASS lhc_travel IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD calculatetotalprice.
+
+    " runs whenever BookingFee changes. setInitialValues covers the creation
+    " and leaves a travel alone once it has a status, so a later change of
+    " the fee needs its own determination - the total is the fee, here
+    READ ENTITIES OF z2ui5_r_smps_trv IN LOCAL MODE
+      ENTITY travel
+        FIELDS ( bookingfee )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(travels).
+
+    MODIFY ENTITIES OF z2ui5_r_smps_trv IN LOCAL MODE
+      ENTITY travel
+        UPDATE FIELDS ( totalprice )
+        WITH VALUE #( FOR travel IN travels
+                      ( %tky       = travel-%tky
+                        totalprice = travel-bookingfee ) )
+      REPORTED DATA(total_reported).
+
+    reported = CORRESPONDING #( DEEP total_reported ).
+
+  ENDMETHOD.
+
+
   METHOD validatecustomer.
 
     READ ENTITIES OF z2ui5_r_smps_trv IN LOCAL MODE
@@ -152,13 +181,18 @@ CLASS lhc_travel IMPLEMENTATION.
         CONTINUE.
       ENDIF.
 
+      " an empty date is not a wrong order - say which of the two it is
+      DATA(date_error) = COND string( WHEN travel-begindate IS INITIAL OR travel-enddate IS INITIAL
+                                      THEN `Begin date and end date are required`
+                                      ELSE `End date must not be before begin date` ).
+
       INSERT VALUE #( %tky = travel-%tky ) INTO TABLE failed-travel.
       INSERT VALUE #( %tky               = travel-%tky
                       %element-begindate = if_abap_behv=>mk-on
                       %element-enddate   = if_abap_behv=>mk-on
                       %msg               = new_message_with_text(
                                                severity = if_abap_behv_message=>severity-error
-                                               text     = 'End date must not be before begin date' ) ) INTO TABLE reported-travel.
+                                               text     = date_error ) ) INTO TABLE reported-travel.
 
     ENDLOOP.
 
@@ -173,8 +207,10 @@ CLASS lhc_travel IMPLEMENTATION.
         WITH VALUE #( FOR key IN keys
                       ( %tky          = key-%tky
                         overallstatus = 'A' ) )
+      FAILED DATA(update_failed)
       REPORTED DATA(update_reported).
 
+    failed   = CORRESPONDING #( DEEP update_failed ).
     reported = CORRESPONDING #( DEEP update_reported ).
 
     " an action with `result [1] $self` returns the changed instance, so the
@@ -199,8 +235,10 @@ CLASS lhc_travel IMPLEMENTATION.
         WITH VALUE #( FOR key IN keys
                       ( %tky          = key-%tky
                         overallstatus = 'X' ) )
+      FAILED DATA(update_failed)
       REPORTED DATA(update_reported).
 
+    failed   = CORRESPONDING #( DEEP update_failed ).
     reported = CORRESPONDING #( DEEP update_reported ).
 
     READ ENTITIES OF z2ui5_r_smps_trv IN LOCAL MODE

@@ -50,6 +50,16 @@ CLASS z2ui5_cl_smps_llm_claude DEFINITION PUBLIC
     DATA max_tokens TYPE i.
     DATA path TYPE string.
 
+    "! What a response that is no answer says: the message of its error
+    "! object, or without one - a proxy's or a gateway's page, not the
+    "! provider's answer - the start of it. That says what it is; the whole of
+    "! it does not belong in the message strip of whoever asked.
+    METHODS error_text
+      IMPORTING
+        body          TYPE string
+      RETURNING
+        VALUE(result) TYPE string.
+
 ENDCLASS.
 
 
@@ -94,20 +104,40 @@ CLASS z2ui5_cl_smps_llm_claude IMPLEMENTATION.
                                  body     = body ).
 
     IF response-status <> 200.
-      DATA(error) = z2ui5_cl_smps_llm_json=>get_string( json = response-body
-                                                        path = VALUE #( ( `error` ) ( `message` ) ) ).
-      z2ui5_cx_smps_llm=>raise( |Messages API, HTTP { response-status }: { COND string( WHEN error IS INITIAL THEN response-body ELSE error ) }| ).
+      z2ui5_cx_smps_llm=>raise( |Messages API, HTTP { response-status }: { error_text( response-body ) }| ).
     ENDIF.
 
     result = z2ui5_cl_smps_llm_json=>get_string( json = response-body
                                                  path = VALUE #( ( `content` ) ( `text` ) ) ).
 
-    " a 200 without a text block: the token limit ran out first - with
+    " a 200 without a text block: mostly the token limit ran out first - with
     " thinking on, before the model wrote a single word of its answer
     IF result IS INITIAL.
       DATA(stop_reason) = z2ui5_cl_smps_llm_json=>get_string( json = response-body
                                                               path = VALUE #( ( `stop_reason` ) ) ).
-      z2ui5_cx_smps_llm=>raise( |The model returned no text (stop_reason { stop_reason }) - raise Max Tokens in the settings| ).
+      IF stop_reason = `max_tokens`.
+        z2ui5_cx_smps_llm=>raise( `The model returned no text: the token limit ran out first - raise Max Tokens in the settings` ).
+      ENDIF.
+      " every answer of the API names a reason - a 200 without one is none: a
+      " login page, a wrong path, an error a gateway sent with a 200
+      IF stop_reason IS INITIAL.
+        z2ui5_cx_smps_llm=>raise( |Messages API, HTTP 200 without an answer: { error_text( response-body ) }| ).
+      ENDIF.
+      " anything else - a refusal, a content filter - is no matter of the
+      " limit, and the advice above would send the reader the wrong way
+      z2ui5_cx_smps_llm=>raise( |The model returned no text (stop_reason { stop_reason })| ).
+    ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD error_text.
+
+    result = z2ui5_cl_smps_llm_json=>get_string( json = body
+                                                 path = VALUE #( ( `error` ) ( `message` ) ) ).
+    IF result IS INITIAL.
+      result = substring( val = body
+                          len = nmin( val1 = strlen( body ) val2 = 300 ) ).
     ENDIF.
 
   ENDMETHOD.

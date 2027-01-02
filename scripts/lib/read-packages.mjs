@@ -1,10 +1,11 @@
 /*
  * read-packages — the package index with its prose, merged and verified.
  *
- * The packages are described by `generate-catalogue.mjs`, which writes the committed
- * catalogue.json. Both need the same merge of the same two sources, and two
- * copies of a merge drift exactly the way two copies of the sample scan once
- * did (see scan-samples.mjs) — so it lives here once.
+ * `generate-catalogue.mjs` writes the committed catalogue.json from it. Until
+ * 2026-09 a second generator, the one behind this repository's own web page,
+ * needed the same merge, and two copies of a merge drift exactly the way two
+ * copies of the sample scan once did (see scan-samples.mjs) — so it lives here
+ * once.
  *
  * The two sources, and no fact is restated here:
  *
@@ -32,7 +33,7 @@ import path from 'path';
  * likewise: the overview resolves every sample by name at runtime and calls no
  * on-premise API, which is what puts it on the cloud-capable branches.
  *
- * The published catalogue is the one consumer that drops this group again — there the
+ * The playground's catalogue page drops this group again — there the
  * overview app is not a sample of the stack but the same catalogue in a system,
  * and AGENTS §8 says why. catalogue.json keeps it. */
 export const OVERVIEW_PKG = {
@@ -92,8 +93,9 @@ export function readmeTable(root) {
  *   "Standard only, ≥ 7.54 (1909)"  ->  754,    "7.54 (1909)"
  *
  * SP as hundredths, so 7.40 SP08 sorts below 7.50 and above a bare 7.40 — the
- * order the page's facet needs, and the only arithmetic on a release number
- * anywhere.
+ * order a release facet over catalogue.json needs (`releaseNum` stays on this
+ * side; the file carries the label), and the only arithmetic on a release
+ * number anywhere.
  */
 export function release(runsOn) {
   const m = runsOn.match(/≥\s*(\d)\.(\d\d)(?:\s*SP(\d+))?/);
@@ -107,8 +109,7 @@ export function release(runsOn) {
 
 /**
  * Every package with its prose, the overview group first — facts only, in
- * `.github/packages.json` order. A consumer that keeps its own derived state
- * (the page counts its apps per group) adds it on its side.
+ * `.github/packages.json` order.
  *
  * @returns {{dir: string, branch: string, title: string, topic: string,
  *            needs: string, runsOn: string, cloud: boolean, release: string,

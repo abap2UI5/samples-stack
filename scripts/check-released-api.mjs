@@ -33,7 +33,9 @@
  * EXPECTED below is the honest exception list: code that names an unreleased
  * API ON PURPOSE because the package documents it as not Cloud. Each entry
  * says why. An `open` entry is a finding nobody has fixed yet - it does not
- * fail the run, but it is printed every time, so it cannot go quiet.
+ * fail the run, but it is printed every time, so it cannot go quiet. An entry
+ * whose package is in the tree and that matches nothing any more fails the
+ * run: it excuses code that is gone, and would excuse the next mistake there.
  *
  * Needs the network, like `npm run lint`: abaplint clones its dependencies.
  * Usage: node scripts/check-released-api.mjs   (from the repository root)
@@ -47,17 +49,17 @@ const CONFIG = '.abaplint-released-api.json';
 
 const EXPECTED = [
   {
-    path: /^src\/10\/01\//,
+    dir: 'src/10/01',
     why: 'src/10/01 is the Standard half of the LLM transport (cl_http_client on an SM59 destination). '
       + 'src/10/README.md documents it as activating on Standard only; the samples create the transport by name.',
   },
   {
-    path: /^src\/10\/03\//,
+    dir: 'src/10/03',
     why: 'src/10/03 is the ABAP AI SDK transport. The SDK (cl_aic_islm_compl_api_factory) is younger than the '
       + 'steampunk-2305 snapshot and exists only where SAP ships it - src/10/README.md says so.',
   },
   {
-    path: /^src\/05\//,
+    dir: 'src/05',
     message: /SYSUUID_X16, lookupDomain/,
     open: true,
     why: 'OPEN: the data elements Z2UI5_E_SMPS_TCK_UUID and Z2UI5_E_SMPS_LOG_UUID take the DOMAIN SYSUUID_X16, '
@@ -135,7 +137,7 @@ const expected = new Map();
 const rel = (file) => (path.isAbsolute(file) ? path.relative(ROOT, file) : file.replace(/^\.\//, ''));
 for (const issue of issues) {
   const file = rel(issue.file);
-  const hit = EXPECTED.find((e) => e.path.test(file) && (!e.message || e.message.test(issue.description)));
+  const hit = EXPECTED.find((e) => file.startsWith(`${e.dir}/`) && (!e.message || e.message.test(issue.description)));
   if (!hit) bad.push(issue);
   else (hit.open ? open : expected).set(hit, ((hit.open ? open : expected).get(hit) || 0) + 1);
 }
@@ -144,6 +146,12 @@ console.log(`check-released-api: ${[...dirs].sort().map((d) => `src/${d}`).join(
   + 'at ABAP Cloud against the released-API snapshot');
 for (const [entry, n] of expected) console.log(`  expected (${n} finding(s)): ${entry.why}`);
 for (const [entry, n] of open) console.log(`  WARNING (${n} finding(s)): ${entry.why}`);
+
+const stale = EXPECTED.filter((e) => fs.existsSync(path.join(ROOT, e.dir)) && !expected.has(e) && !open.has(e));
+if (stale.length) {
+  for (const e of stale) console.log(`ERROR the EXPECTED entry for ${e.dir} matches no finding any more - remove it: ${e.why}`);
+  process.exit(1);
+}
 
 if (bad.length) {
   for (const i of bad) console.log(`ERROR ${rel(i.file)}:${i.start.row} ${i.description} (${i.key})`);

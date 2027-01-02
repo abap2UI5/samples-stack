@@ -12,10 +12,12 @@ people; read it before changing anything under `src/`.
 The short version:
 
 ```sh
-npm ci
-npm run check        # abaplint + abap2UI5-linter + the overview check
+npm ci               # Node 22 or newer
+npx playwright install chromium   # once - the view check renders in a headless browser
+npm run check        # abaplint + abap2UI5-linter + every consistency check, the 7.02 downport and the rename
 ```
 
-`npm run check` is what CI runs. Work on `main`; the ten package branches are
-generated and force-pushed from it, so anything committed there is lost at the
-next build.
+`npm run check` runs every check CI has; on a pull request CI also lints each
+package alone at its own release (`create-package-branches`). Work on `main`;
+the fourteen package branches are generated and force-pushed from it, so anything
+committed there is lost at the next build.

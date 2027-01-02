@@ -84,6 +84,8 @@ CLASS z2ui5_cl_smps_app_002 IMPLEMENTATION.
 
   METHOD view_display.
 
+    " maxLength is the length of the field behind each input: the form works
+    " with strings, and the move into the shorter field cuts without a word
     DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
@@ -103,11 +105,13 @@ CLASS z2ui5_cl_smps_app_002 IMPLEMENTATION.
                     )->tag( `Label`
                         )->a( n = `text` v = `Agency ID`
                     )->tag( `Input`
+                        )->a( n = `maxLength`   v = `6`
                         )->a( n = `placeholder` v = `e.g. 070001`
                         )->a( n = `value`       v = client->_bind( s_travel-agency_id )
                     )->tag( `Label`
                         )->a( n = `text` v = `Customer ID`
                     )->tag( `Input`
+                        )->a( n = `maxLength`   v = `6`
                         )->a( n = `placeholder` v = `e.g. 000001`
                         )->a( n = `value`       v = client->_bind( s_travel-customer_id )
                     )->tag( `Label`
@@ -128,11 +132,13 @@ CLASS z2ui5_cl_smps_app_002 IMPLEMENTATION.
                     )->tag( `Label`
                         )->a( n = `text` v = `Currency`
                     )->tag( `Input`
-                        )->a( n = `value` v = client->_bind( s_travel-currency )
+                        )->a( n = `maxLength` v = `5`
+                        )->a( n = `value`     v = client->_bind( s_travel-currency )
                     )->tag( `Label`
                         )->a( n = `text` v = `Description`
                     )->tag( `Input`
-                        )->a( n = `value` v = client->_bind( s_travel-description )
+                        )->a( n = `maxLength` v = `60`
+                        )->a( n = `value`     v = client->_bind( s_travel-description )
                     )->tag( `Label`
                         )->a( n = `text` v = ``
                     )->tag( `Button`
@@ -152,10 +158,14 @@ CLASS z2ui5_cl_smps_app_002 IMPLEMENTATION.
 
   METHOD data_create.
 
+    DATA booking_fee TYPE z2ui5_t_smps_trv-booking_fee.
+
+    " the id of an earlier travel must not stand next to an error message
+    CLEAR created_id.
+
     " the fee is free text in the form and an amount in the business object:
     " `20,00` or `abc` would end the roundtrip with CX_SY_CONVERSION_NO_NUMBER
     " in the VALUE below - converted here first, it is a message instead
-    DATA booking_fee TYPE z2ui5_t_smps_trv-booking_fee.
     TRY.
         booking_fee = s_travel-booking_fee.
       CATCH cx_sy_conversion_error.
@@ -163,6 +173,18 @@ CLASS z2ui5_cl_smps_app_002 IMPLEMENTATION.
                                      type = `error` ).
         RETURN.
     ENDTRY.
+
+    " a DatePicker hands over what was typed even when it is no date, and the
+    " move into a date field checks nothing: `abc` sorts behind every date, so
+    " as end date it gets past the comparison in validateDates. The day number
+    " of a text that is no date is 0. An empty date is left to validateDates
+    LOOP AT VALUE string_table( ( s_travel-begin_date ) ( s_travel-end_date ) ) INTO DATA(date) WHERE table_line IS NOT INITIAL.
+      IF CONV i( CONV d( date ) ) = 0.
+        client->message_box_display( text = |'{ date }' is not a date|
+                                     type = `error` ).
+        RETURN.
+      ENDIF.
+    ENDLOOP.
 
     " CREATE hands the new instance to the transactional buffer. The %cid is
     " a temporary id chosen by the caller: the business object does not know

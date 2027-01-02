@@ -11,8 +11,8 @@
 "!
 "! Worth knowing: Activate is where the validations finally run, so an invalid
 "! draft stays a draft and says why. Discard leaves the active instance exactly
-"! as it was. Both are draft actions like Edit and Resume - key only, no
-"! %is_draft.
+"! as it was. Both are draft actions like Edit and Resume - no %is_draft - and
+"! take the key only.
 CLASS z2ui5_cl_smps_app_009 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -152,7 +152,10 @@ CLASS z2ui5_cl_smps_app_009 IMPLEMENTATION.
 
     IF s_failed-travel IS NOT INITIAL.
 
+      " also the answer when the draft is gone since the list was read - read
+      " it again, so a row without a draft does not stay on the screen
       ROLLBACK ENTITIES.
+      data_read( ).
       client->message_box_display( text = s_reported-travel type = `error` ).
       RETURN.
 
@@ -183,7 +186,10 @@ CLASS z2ui5_cl_smps_app_009 IMPLEMENTATION.
 
     IF s_failed-travel IS NOT INITIAL.
 
+      " also the answer when the draft is gone since the list was read - read
+      " it again, so a row without a draft does not stay on the screen
       ROLLBACK ENTITIES.
+      data_read( ).
       client->message_box_display( text = s_reported-travel type = `error` ).
       RETURN.
 

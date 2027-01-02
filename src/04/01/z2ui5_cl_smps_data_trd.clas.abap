@@ -138,7 +138,7 @@ CLASS z2ui5_cl_smps_data_trd IMPLEMENTATION.
 
     IF s_failed_commit IS NOT INITIAL.
       ROLLBACK ENTITIES.
-      result = `Demo data rejected by the business object on commit.`.
+      result = `The demo drafts were created but their activation was refused on commit.`.
       RETURN.
     ENDIF.
 
@@ -177,8 +177,8 @@ CLASS z2ui5_cl_smps_data_trd IMPLEMENTATION.
     " method used to end the whole request in a CX_SADL_DUMP_APPL_MODEL_ERROR
     " instead of deleting anything.
     "
-    " Reading the keys with %is_draft = mk-on is the same trick sample 06
-    " uses: what comes back in RESULT has a draft.
+    " Reading the keys with %is_draft = mk-on is the same trick
+    " z2ui5_cl_smps_app_006 uses: what comes back in RESULT has a draft.
     READ ENTITIES OF z2ui5_r_smps_trd
       ENTITY travel
         FIELDS ( travelid ) WITH VALUE #( FOR s_row IN t_draft_keys

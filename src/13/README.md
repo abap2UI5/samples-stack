@@ -16,7 +16,8 @@ release that carries both. If `xco_cp_xlsx` is not on your system, this package
 is out of reach, and nothing else in this repository is affected.
 
 **Branch:** [`13-excel-email`](https://github.com/abap2UI5/samples-stack/tree/13-excel-email)
-— this package alone, without the other thirteen on your system.
+— this package with what it builds on (`src/03` and the helper package `src/00`),
+without the other twelve on your system.
 
 The mail sample also needs **outbound mail** configured: on ABAP Cloud a
 communication arrangement for the scenario `SAP_COM_0548`, on-premise SMTP in
@@ -37,7 +38,7 @@ nothing has to be installed separately.
 | a report with a selection, a total and an `.xlsx` export | [`031`](z2ui5_cl_smps_app_031.clas.abap) |
 
 The XCO calls sit in [`Z2UI5_CL_SMPS_XLSX`](z2ui5_cl_smps_xlsx.clas.abap), which
-the three samples share: an `.xlsx` in, a table of strings out, and the way
+the samples of this package share: an `.xlsx` in, a table of strings out, and the way
 back.
 
 ```abap
