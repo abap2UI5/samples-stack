@@ -20,7 +20,7 @@ business object, an APC channel, an ICF node, SAPUI5's `sap.ui.comp`. That is
 what keeps `samples` install-and-run and ABAP-Cloud-clean, and it is why a
 sample that runs standalone belongs there, not here.
 
-Two consequences worth stating:
+Three consequences worth stating:
 
 - **A 7.02 downport of what has a 7.02 form.** `abaplint.jsonc` checks `main`
   at v757; `npm run check:702` (`scripts/check-702.mjs`, workflow
@@ -147,6 +147,13 @@ What that costs you when you edit:
   not carry is an error. Its exception list names `src/10/01` and `src/10/03`
   (Standard-only and SDK-only by design, see `src/10/README.md`) and one open
   finding in `src/05`; both kinds are printed on every run.
+- A package that is linted ABOVE the release its "Runs on" promises is linted
+  once more at that release, without the directories that need the newer one.
+  `src/10` is the case: it runs from 7.40 SP08, and only `src/10/02`, ABAP Cloud
+  code, needs the 7.51 its branch is linted at. `floor` in `packages.json` says
+  so - `syntax` is the promised release, `without` the directories left out -
+  and `npm run check:floor` (`scripts/check-floor.mjs`, its own workflow) lints
+  it; a package linted above its "Runs on" without a `floor` fails there.
 - `SAMPLES.md` and `catalogue.json` are **regenerated** on each branch, by the
   same generators over the reduced tree, so they list that package alone and
   link to nothing the branch does not carry. The generators scan the tree they
@@ -160,7 +167,7 @@ npm ci                            # Node 22 or newer
 npx playwright install chromium   # once - without a browser check:abap2ui5 stops the run
 npm run check        # pin + abaplint + abap2UI5-linter + overview + keywords + titles + abapdoc + SAMPLES.md
                      # + catalogue.json + app-rules + atc + prose + catalogue-derived.json + released-api
-                     # + 702 downport + namespace rename
+                     # + release floor + 702 downport + namespace rename
 ```
 
 Individually: `npm run lint` (abaplint), `npm run check:abap2ui5` (the app
@@ -178,7 +185,7 @@ where a statement ends, so run `npm run lint` first if a chain is mid-edit.
 
 **Every script lives in `scripts/`**, plain node, and every one of them is run
 from the repository root. Most need no `npm ci`; `generate-derived` runs the
-linter, and `check-released-api`, `check-702` and `rename` run abaplint. There
+linter, and `check-released-api`, `check-floor`, `check-702` and `rename` run abaplint. There
 is no second place: the scripts sat in `.github/scripts/` and in `scripts/` at
 the same time until 2026-08-18, split by nothing but which two had been copied
 in from `abap2UI5/samples` — so "where does a new check go" had no answer, and
