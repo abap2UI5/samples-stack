@@ -137,6 +137,9 @@ CLASS z2ui5_cl_smps_app_023 IMPLEMENTATION.
 
     TRY.
         DATA(mail) = cl_bcs_mail_message=>create_instance( ).
+        " From and To are typed on the screen to keep the sample short. A real
+        " app takes the sender from its configuration and checks the recipient -
+        " otherwise every user can send as anybody, to anybody
         mail->set_sender( CONV #( sender ) ).
         mail->add_recipient( CONV #( recipient ) ).
         mail->set_subject( CONV #( subject ) ).

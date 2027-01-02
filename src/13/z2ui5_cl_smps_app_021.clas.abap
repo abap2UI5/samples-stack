@@ -91,9 +91,13 @@ CLASS z2ui5_cl_smps_app_021 IMPLEMENTATION.
             )->a( n = `icon`  v = `sap-icon://download`
             )->a( n = `class` v = `sapUiSmallMarginBegin` ).
 
+    " growing, because a list binding without it stops at the 100 entries of the
+    " UI5 model size limit - every row after that would be dropped silently
     DATA(table) = page->ele( `Table`
-        )->a( n = `items`      v = client->_bind( t_rows )
-        )->a( n = `noDataText` v = `Nothing read yet` ).
+        )->a( n = `items`            v = client->_bind( t_rows )
+        )->a( n = `growing`          b = abap_true
+        )->a( n = `growingThreshold` v = `100`
+        )->a( n = `noDataText`       v = `Nothing read yet` ).
     table->ele( `columns`
         )->ele( `Column`
             )->tag( `Text`

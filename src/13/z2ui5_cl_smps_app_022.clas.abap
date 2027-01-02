@@ -116,8 +116,10 @@ CLASS z2ui5_cl_smps_app_022 IMPLEMENTATION.
                 )->tag( `Input`
                     )->a( n = `value` v = `{PRODUCT}`
                 )->tag( `Input`
+                    )->a( n = `type`  v = `Number`
                     )->a( n = `value` v = `{QUANTITY}`
                 )->tag( `Input`
+                    )->a( n = `type`  v = `Number`
                     )->a( n = `value` v = `{PRICE}`
                 )->tag( `Input`
                     )->a( n = `value` v = `{CURRENCY}` ).
