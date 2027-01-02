@@ -37,7 +37,8 @@ CLASS ltcl_string_escape IMPLEMENTATION.
 
     " raw below U+0020 is a 400 from the provider - each one is written as
     " \u00XX, and the text around it stays as it was
-    DATA(text) = `page` && cl_abap_char_utilities=>form_feed &&
+    DATA text TYPE string.
+    text = `page` && cl_abap_char_utilities=>form_feed &&
                  `next` && cl_abap_char_utilities=>vertical_tab &&
                  `line` && cl_abap_char_utilities=>backspace && `end`.
 
@@ -60,13 +61,18 @@ CLASS ltcl_string_escape IMPLEMENTATION.
   METHOD round_trip.
 
     " what string_escape( ) writes, get_string( ) reads back unchanged
-    DATA(text) = |a "quoted" C:\\path\nnext line|.
-    DATA(json) = |\{"text":"{ z2ui5_cl_smps_llm_json=>string_escape( text ) }"\}|.
+    DATA text TYPE string.
+    DATA json TYPE string.
+    DATA temp1 TYPE string_table.
+    text = |a "quoted" C:\\path\nnext line|.
+    json = |\{"text":"{ z2ui5_cl_smps_llm_json=>string_escape( text ) }"\}|.
 
+    CLEAR temp1.
+    INSERT `text` INTO TABLE temp1.
     cl_abap_unit_assert=>assert_equals(
         exp = text
         act = z2ui5_cl_smps_llm_json=>get_string( json = json
-                                                  path = VALUE #( ( `text` ) ) ) ).
+                                                  path = temp1 ) ).
 
   ENDMETHOD.
 
@@ -98,35 +104,47 @@ CLASS ltcl_get_string IMPLEMENTATION.
   METHOD answer_behind_thinking.
 
     " a key-like text inside a value does not match, a later block does
-    DATA(json) = `{"content":[{"type":"thinking","thinking":"the \"text\": key"},{"type":"text","text":"Hello"}]}`.
+    DATA json TYPE string.
+    DATA temp3 TYPE string_table.
+    json = `{"content":[{"type":"thinking","thinking":"the \"text\": key"},{"type":"text","text":"Hello"}]}`.
 
+    CLEAR temp3.
+    INSERT `content` INTO TABLE temp3.
+    INSERT `text` INTO TABLE temp3.
     cl_abap_unit_assert=>assert_equals(
         exp = `Hello`
         act = z2ui5_cl_smps_llm_json=>get_string( json = json
-                                                  path = VALUE #( ( `content` ) ( `text` ) ) ) ).
+                                                  path = temp3 ) ).
 
   ENDMETHOD.
 
 
   METHOD null_is_empty.
 
-    DATA(json) = `{"choices":[{"message":{"content":null,"refusal":"no"}}]}`.
+    DATA json TYPE string.
+    DATA temp5 TYPE string_table.
+    json = `{"choices":[{"message":{"content":null,"refusal":"no"}}]}`.
 
+    CLEAR temp5.
+    INSERT `choices` INTO TABLE temp5.
+    INSERT `message` INTO TABLE temp5.
+    INSERT `content` INTO TABLE temp5.
     cl_abap_unit_assert=>assert_initial(
         z2ui5_cl_smps_llm_json=>get_string( json = json
-                                            path = VALUE #( ( `choices` ) ( `message` ) ( `content` ) ) ) ).
+                                            path = temp5 ) ).
 
   ENDMETHOD.
 
 
   METHOD unicode_escapes.
+    DATA umlaut TYPE string.
 
     cl_abap_unit_assert=>assert_equals( exp = `5 <b> & "more"`
                                         act = text_read( `5\u0020\u003cb\u003E \u0026 \u0022more\u0022` ) ).
 
     " beyond ASCII each escape is one character: a small u with
     " diaeresis, whose upper case is the capital one
-    DATA(umlaut) = text_read( `\u00fc` ).
+    umlaut = text_read( `\u00fc` ).
     cl_abap_unit_assert=>assert_equals( exp = 1
                                         act = strlen( umlaut ) ).
     cl_abap_unit_assert=>assert_equals( exp = text_read( `\u00DC` )
@@ -150,8 +168,11 @@ CLASS ltcl_get_string IMPLEMENTATION.
 
   METHOD text_read.
 
+    DATA temp7 TYPE string_table.
+    CLEAR temp7.
+    INSERT `text` INTO TABLE temp7.
     result = z2ui5_cl_smps_llm_json=>get_string( json = |\{"text":"{ escaped }"\}|
-                                                 path = VALUE #( ( `text` ) ) ).
+                                                 path = temp7 ).
 
   ENDMETHOD.
 
