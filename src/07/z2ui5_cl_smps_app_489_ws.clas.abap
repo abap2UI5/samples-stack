@@ -50,6 +50,13 @@ CLASS z2ui5_cl_smps_app_489_ws IMPLEMENTATION.
     " only exists from 7.53 on, and this package runs from 7.50
     TRY.
         DATA(text) = i_message->get_text( ).
+      CATCH cx_apc_error.
+        " a binary frame is no message of this channel. Any client can send
+        " one, so it is ignored - a dump would be one in ST22 per frame
+        RETURN.
+    ENDTRY.
+
+    TRY.
         " the two markers are the handler's own words (on_start, on_close) -
         " a client that typed one would count as a joined or left connection
         " on every other screen, so a message in that shape is dropped

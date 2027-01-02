@@ -15,7 +15,7 @@ name: create-package-branches
 # Every branch is verified before it is pushed: abaplint at the release that
 # package declares, which is what keeps the "Runs on" column of the README
 # honest and what catches a package that has quietly grown a dependency on one
-# of the other nine - and, for a package whose "Runs on" says Cloud, abaplint
+# of the others - and, for a package whose "Runs on" says Cloud, abaplint
 # in the ABAP Cloud language version as well. On a pull request the whole thing runs except the push,
 # so a change that would break a branch fails while it can still be fixed.
 #
@@ -24,7 +24,7 @@ name: create-package-branches
 # travels as an artifact to `publish`, the one job with contents: write - it
 # runs nothing but git, and never for a pull request or a manual run off
 # main: a dispatch from a feature branch verifies that branch and pushes
-# nothing (it used to force-push the ten branches from that branch).
+# nothing (it used to force-push every branch from that branch).
 
 on:
   push:
@@ -40,7 +40,7 @@ concurrency:
   # pushes to main share refs/heads/main and the newest wins, which is what we
   # want - a superseded run would publish older content. A pull request run
   # gets its own group. Sharing one group across refs would let a pull request
-  # cancel a main run mid-publish and leave the ten branches half updated,
+  # cancel a main run mid-publish and leave the branches half updated,
   # some at the new main and some at the old, without anything going red.
   group: create-package-branches-${{ github.ref }}
   cancel-in-progress: true
@@ -163,7 +163,7 @@ jobs:
           exit 0
         fi
         git rm -rq .
-        tar -xzf "$RUNNER_TEMP/tree/tree.tgz"
+        tar -xzf "$RUNNER_TEMP/tree/tree.tgz" --exclude=.git
         git config user.name 'github-actions[bot]'
         git config user.email 'github-actions[bot]@users.noreply.github.com'
         git add -A

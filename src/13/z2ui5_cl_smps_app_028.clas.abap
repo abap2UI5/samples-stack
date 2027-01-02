@@ -164,9 +164,13 @@ CLASS z2ui5_cl_smps_app_028 IMPLEMENTATION.
             )->a( n = `icon`  v = `sap-icon://download`
             )->a( n = `class` v = `sapUiSmallMarginBegin` ).
 
+    " growing, because a list binding without it stops at the 100 entries of the
+    " UI5 model size limit - every row after that would be dropped silently
     DATA(table) = page->ele( `Table`
-        )->a( n = `items`      v = client->_bind( t_rows )
-        )->a( n = `noDataText` v = `Nothing read yet` ).
+        )->a( n = `items`            v = client->_bind( t_rows )
+        )->a( n = `growing`          b = abap_true
+        )->a( n = `growingThreshold` v = `100`
+        )->a( n = `noDataText`       v = `Nothing read yet` ).
     table->ele( `headerToolbar`
         )->ele( `Toolbar`
             )->tag( `Title`
@@ -327,11 +331,16 @@ CLASS z2ui5_cl_smps_app_028 IMPLEMENTATION.
     travel-begin_date = date_convert( row-begin_date ).
     IF travel-begin_date IS INITIAL.
       INSERT |begin date '{ row-begin_date }' is no date| INTO TABLE problems.
+    ELSE.
+      " a date cell arrives as 45658 - nobody can check that in the preview
+      row-begin_date = |{ travel-begin_date DATE = ISO }|.
     ENDIF.
 
     travel-end_date = date_convert( row-end_date ).
     IF travel-end_date IS INITIAL.
       INSERT |end date '{ row-end_date }' is no date| INTO TABLE problems.
+    ELSE.
+      row-end_date = |{ travel-end_date DATE = ISO }|.
     ENDIF.
 
     TRY.
@@ -340,7 +349,14 @@ CLASS z2ui5_cl_smps_app_028 IMPLEMENTATION.
         INSERT |booking fee '{ row-booking_fee }' is not a number - write it like 20.00| INTO TABLE problems.
     ENDTRY.
 
-    travel-currency = row-currency.
+    " the assignment alone would cut a longer text to five characters and
+    " pass on a currency nobody wrote. An empty one is fine - the business
+    " object fills in EUR
+    IF strlen( row-currency ) <= 5.
+      travel-currency = row-currency.
+    ELSE.
+      INSERT |currency '{ row-currency }' is longer than 5 characters| INTO TABLE problems.
+    ENDIF.
 
     IF problems IS NOT INITIAL.
       row-state  = `Error`.
@@ -426,11 +442,13 @@ CLASS z2ui5_cl_smps_app_028 IMPLEMENTATION.
     ENDIF.
 
     DATA(created) = REDUCE i( INIT n = 0 FOR r IN t_rows WHERE ( travel_id IS NOT INITIAL ) NEXT n = n + 1 ) - created_before.
-    DATA(refused_rows) = REDUCE i( INIT n = 0 FOR r IN t_rows WHERE ( state = `Error` ) NEXT n = n + 1 ).
-    IF refused_rows = 0.
+    " every row without a travel, not only the refused ones: without Skip
+    " refused rows a single refusal keeps the good rows out as well
+    DATA(not_imported) = REDUCE i( INIT n = 0 FOR r IN t_rows WHERE ( travel_id IS INITIAL ) NEXT n = n + 1 ).
+    IF not_imported = 0.
       client->message_toast_display( |{ created } travels created| ).
     ELSE.
-      client->message_box_display( text = |{ created } travels created, { refused_rows } rows not imported - see the status column|
+      client->message_box_display( text = |{ created } travels created, { not_imported } rows not imported - see the status column|
                                    type = COND #( WHEN created = 0 THEN `error` ELSE `warning` ) ).
     ENDIF.
 

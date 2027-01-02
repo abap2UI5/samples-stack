@@ -14,7 +14,9 @@
 "!       REPORTED DATA(s_reported).
 "!
 "! The action changes the status - the app never writes OverallStatus
-"! itself, which the behavior definition declares readonly. RESULT hands
+"! itself, which the behavior definition declares readonly. A travel
+"! somebody else decided in the meantime is not decided again: the app
+"! checks that after the EXECUTE, which took the lock. RESULT hands
 "! back the changed instances, so the toast can say what happened without
 "! reading them again. The filter switches between the worklist and the
 "! decided travels, so a decision can be looked up afterwards.
@@ -227,6 +229,8 @@ CLASS z2ui5_cl_smps_app_030 IMPLEMENTATION.
 
   METHOD travels_decide.
 
+    TYPES ty_r_travel_id TYPE RANGE OF z2ui5_t_smps_trv-travel_id.
+
     DATA(t_keys) = VALUE string_table( FOR t IN t_travels WHERE ( selkz = abap_true ) ( t-travel_id ) ).
     IF t_keys IS INITIAL.
       client->message_box_display( `Select the travels to decide first` ).
@@ -255,7 +259,36 @@ CLASS z2ui5_cl_smps_app_030 IMPLEMENTATION.
 
     IF s_failed-travel IS NOT INITIAL.
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-travel type = `error` ).
+      " a travel somebody else deleted since the list was read carries
+      " no message, REPORTED stays empty - the reason is in FAILED alone
+      IF s_reported-travel IS INITIAL.
+        client->message_box_display( text = s_failed-travel type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-travel type = `error` ).
+      ENDIF.
+      RETURN.
+    ENDIF.
+
+    " accept and reject set the status whatever it was, so a list read before
+    " somebody else decided would overwrite that decision. The EXECUTE above
+    " took the lock and its change is not saved yet: what the database says
+    " now is the last saved decision, and it cannot change before the COMMIT
+    DATA(t_ids) = VALUE ty_r_travel_id( FOR k IN t_keys ( sign = `I` option = `EQ` low = k ) ).
+    SELECT FROM z2ui5_r_smps_trv
+      FIELDS TravelId, OverallStatus
+      WHERE TravelId IN @t_ids
+      ORDER BY TravelId
+      INTO TABLE @DATA(t_saved).
+
+    DATA(t_decided) = VALUE string_table( FOR s IN t_saved
+                                          WHERE ( overallstatus <> z2ui5_cl_smps_context=>cs_status-open )
+                                          ( |{ s-travelid ALPHA = OUT }| ) ).
+    IF t_decided IS NOT INITIAL.
+      ROLLBACK ENTITIES.
+      data_read( ).
+      client->message_box_display( text = |Already decided by someone else: { concat_lines_of( table = t_decided sep = `, ` ) }. | &&
+                                          `Nothing was saved - the list is up to date again, select once more.`
+                                   type = `warning` ).
       RETURN.
     ENDIF.
 

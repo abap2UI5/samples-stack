@@ -29,6 +29,10 @@ written in — what they need is the service, not the platform.
   `Z2UI5_CL_SMPS_APP_319` also reads its value-list annotation
   `UI_PRODUCTLIST_VAN` through the Gateway catalog service. Where it does not
   exist, those two have no metadata to build from; the other seven are unaffected.
+- **The layered repository**, only to store a variant: `Z2UI5_CL_SMPS_APP_313`,
+  `Z2UI5_CL_SMPS_APP_478`, `Z2UI5_CL_SMPS_APP_479` and `Z2UI5_CL_SMPS_APP_493` save
+  theirs through `sap.ui.fl`, which calls `/sap/bc/lrep` unless the UI5 bootstrap
+  names another storage. Where that ICF node is not active, no variant can be saved.
 
 ## The samples
 
@@ -53,14 +57,15 @@ app `?app_start=z2ui5_cl_smps_app_000`, which lists every sample of this reposit
 SELECT-OPTIONS experience in the browser (value help, several conditions,
 `contains` / `between` / `greater-than`, include and exclude), and the app maps the
 returned conditions 1:1 onto an ABAP range table — `SIGN`/`OPTION`/`LOW`/`HIGH` — and
-filters with `... WHERE product_type IN r_product_type`. Both the derived
+filters with `... WHERE product_type IN lr_type`. Both the derived
 SELECT-OPTIONS and the matching rows are on screen, so the mapping is visible.
 
 `479` goes one step further: a SmartChart draws from an **analytical** OData V2
 service — properties marked `sap:aggregation-role` dimension/measure plus the
 `UI.Chart` annotation the layout comes from. Since a standard system ships no such
-service, the path in the class is a placeholder — point it at an analytical service
-of your own and the chart comes to life.
+service, the path and the entity set in the class (`c_odata_service`, `c_entity_set`)
+are placeholders — point both at an analytical service of your own and the chart
+comes to life.
 
 ## Where to go next
 

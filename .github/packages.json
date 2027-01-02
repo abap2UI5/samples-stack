@@ -19,25 +19,27 @@
     "dir": "03",
     "branch": "03-rap",
     "title": "RAP",
-    "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+    "runsOn": "Cloud + Standard ≥ 7.57 (2022)",
     "syntax": "v754",
+    "note": "The ABAP parses at 7.54; the floor is the behavior definition: strict ( 2 ) is there from 7.57 (2022) on, view entities from 7.55, global authorization and early numbering in a managed business object from 7.56.",
     "shared": ["00"]
   },
   {
     "dir": "04",
     "branch": "04-rap-draft",
     "title": "RAP with Draft",
-    "runsOn": "Cloud + Standard ≥ 7.54 (1909)",
+    "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
     "syntax": "v754",
+    "note": "The ABAP parses at 7.54; the floor is the behavior definition: draft action Activate optimized is there from 7.58 (2023) on, draft handling itself from 7.55, strict mode and global authorization from 7.56.",
     "shared": ["00"]
   },
   {
     "dir": "05",
     "branch": "05-business-events",
     "title": "Business Events",
-    "runsOn": "Cloud + Standard ≥ 7.56 (2021)",
+    "runsOn": "Cloud + Standard ≥ 7.58 (2023)",
     "syntax": "v754",
-    "note": "RAP business events are younger than EML: the ABAP parses at 7.54, the feature itself is there from 2021 on. If RAISE ENTITY EVENT does not activate on your system, this package is out of reach.",
+    "note": "RAP business events are younger than EML: the ABAP parses at 7.54, events in a behavior definition are there from 7.57 on, and the local event handler this package logs them with (FOR EVENTS OF, cl_abap_behavior_event_handler) from 7.58 (2023) on. If RAISE ENTITY EVENT does not activate on your system, this package is out of reach.",
     "shared": []
   },
   {

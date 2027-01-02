@@ -3,8 +3,8 @@
 // force-pushed as that package's branch. See create-package-branches.yaml.
 //
 // Why: abapGit imports a whole repository, there is no sparse checkout. This
-// repository spans ten packages with different floors - three of them are
-// on-premise only, three need 1909 or newer - so a system that only wants
+// repository spans fourteen packages with different floors - four of them are
+// on-premise only, six need 2022 or newer - so a system that only wants
 // src/01 today has to take src/06, src/07 and src/08 with it and gets
 // activation errors for technology it never asked for. One branch per package
 // makes the abapGit branch dropdown the place where you pick your feature.
@@ -15,8 +15,9 @@
 // CI checkout, never on a tree you still want.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { implementsApp } from './lib/scan-samples.mjs';
 
 const REPO = 'abap2UI5/samples-stack';
 const MAIN = `https://github.com/${REPO}/blob/main`;
@@ -57,7 +58,7 @@ const walk = (dir) =>
 const samples = walk(SRC)
   .filter((path) => /^z2ui5_cl_smps_app_.*\.clas\.abap$/.test(basename(path)))
   .filter((path) => basename(path) !== 'z2ui5_cl_smps_app_000.clas.abap')
-  .filter((path) => /INTERFACES\s+z2ui5_if_app\s*\./i.test(readFileSync(path, 'utf8'))).length;
+  .filter((path) => implementsApp(readFileSync(path, 'utf8'))).length;
 
 // 1. everything in src/ that is not this package, its shared dependencies or
 //    one of the always-kept root entries
@@ -104,16 +105,21 @@ lint.splice(
 );
 writeFileSync('abaplint.jsonc', lint.join('\n'));
 
-// 4. the package README stays where it is, so its links into its own package
-//    keep working - but everything pointing at another package has to leave
-//    the branch, because that package is not here any more
-const readme = join(SRC, pkg.dir, 'README.md');
-writeFileSync(
-  readme,
-  readFileSync(readme, 'utf8')
-    .replaceAll('](../../README.md)', `](${MAIN}/README.md)`)
-    .replace(/\]\(\.\.\/(\d\d)\/README\.md\)/g, `](${MAIN}/src/$1/README.md)`),
-);
+// 4. the README of every package that is here stays where it is, so its links
+//    into its own package keep working - but everything pointing at a package
+//    that is not here has to leave the branch. The shared packages count: 13
+//    brings src/03 along, whose README links to 04 and 05
+for (const dir of keep) {
+  const readme = join(SRC, dir, 'README.md');
+  if (!existsSync(readme)) continue;
+  writeFileSync(
+    readme,
+    readFileSync(readme, 'utf8')
+      .replaceAll('](../../README.md)', `](${MAIN}/README.md)`)
+      .replace(/\]\(\.\.\/(\d\d)\/README\.md\)/g, (link, target) =>
+        keep.has(target) ? link : `](${MAIN}/src/${target}/README.md)`),
+  );
+}
 
 // 5. a root README that says what this branch is, before anyone wonders why
 //    the other packages are missing

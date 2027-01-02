@@ -23,11 +23,21 @@ release serves it.
 
 A **Fiori Launchpad** with a tile pointing at abap2UI5 — an on-premise FLP
 (`/ui2/flp`), the launchpad sandbox (`test/flpSandbox`), or a launchpad site on BTP.
-The target mapping's URL is the abap2UI5 ICF node plus the app to start:
+On-premise the target mapping starts the UI5 app `z2ui5` (a BSP, part of abap2UI5
+since 1.151.0) and names the class to run in the parameter `app_start`:
 
-```
-/sap/bc/z2ui5?app_start=z2ui5_cl_smps_app_481
-```
+| Target mapping | Value |
+|---|---|
+| URL | `/sap/bc/ui5_ui5/sap/z2ui5` |
+| ID | `z2ui5` |
+| Parameter `app_start` | `z2ui5_cl_smps_app_481` |
+
+Do not enter the ICF node `/sap/bc/z2ui5?app_start=...` there: it serves a page of
+its own, outside the shell, so there is no launchpad for the app to talk to. The
+documentation has the steps for
+[on-premise](https://abap2ui5.github.io/docs/configuration/launchpad.html),
+[S/4 Public Cloud](https://abap2ui5.github.io/docs/configuration/s4_public_cloud.html) and
+[SAP Build Work Zone](https://abap2ui5.github.io/docs/configuration/btp.html).
 
 The framework detects the launchpad from that context (`scenario=LAUNCHPAD` in the
 query, or `/ui2/flp` / `test/flpSandbox` in the path) and sets
@@ -48,11 +58,10 @@ buttons instead.
 | [`026`](z2ui5_cl_smps_app_026.clas.abap) | a **smart link popover** — asks the launchpad which apps the user may open for a product and lists them next to the pressed link — `follow_up_action( cs_event-cross_app_nav_get_links )` |
 | [`027`](z2ui5_cl_smps_app_027.clas.abap) | the launchpad's **full width** instead of the letterbox — `follow_up_action( cs_event-set_app_full_width )` with `X`, and without an argument back to the letterbox. Needs abap2UI5 newer than 1.148.0 |
 
-Start any of them with `?app_start=z2ui5_cl_smps_app_<no>` — from a tile, that is
-what the target mapping's URL carries. The overview app
-`?app_start=z2ui5_cl_smps_app_000` lists them too, but its Open button starts them
-standalone, and standalone is exactly the case where they have no shell to talk to
-and say so.
+From a tile, the parameter `app_start` of the target mapping picks the sample.
+`/sap/bc/z2ui5?app_start=z2ui5_cl_smps_app_<no>` starts one standalone, and so does
+the Open button of the overview app `z2ui5_cl_smps_app_000` — standalone is exactly
+the case where there is no shell to talk to. Only `025` does its work there as well.
 
 ## The one pair worth configuring
 
@@ -79,7 +88,7 @@ query of the launchpad intent, and matches the name without regard to case
 That indirection is the point. The sender knows a semantic object; the launchpad
 decides which app answers to it. Configure two target mappings for the pair:
 
-| Semantic object | Action | Starts |
+| Semantic object | Action | `app_start` |
 |---|---|---|
 | `Z2UI5_CL_LP_SAMPLE_03` | `display` | `z2ui5_cl_smps_app_483` (sender) |
 | `Z2UI5_CL_LP_SAMPLE_04` | `display` | `z2ui5_cl_smps_app_484` (receiver) |

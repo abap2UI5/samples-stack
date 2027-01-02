@@ -8,6 +8,9 @@ CLASS lhc_travel DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS setinitialvalues FOR DETERMINE ON MODIFY
       IMPORTING keys FOR travel~setinitialvalues.
 
+    METHODS calculatetotalprice FOR DETERMINE ON MODIFY
+      IMPORTING keys FOR travel~calculatetotalprice.
+
     METHODS settravelid FOR DETERMINE ON SAVE
       IMPORTING keys FOR travel~settravelid.
 
@@ -30,12 +33,20 @@ CLASS lhc_travel IMPLEMENTATION.
 
   METHOD get_global_authorizations.
 
+    " the sample deliberately grants everything - a real business object would
+    " check an authorization object here. Only what was asked for is answered.
     IF requested_authorizations-%create = if_abap_behv=>mk-on.
       result-%create = if_abap_behv=>auth-allowed.
     ENDIF.
 
     IF requested_authorizations-%update = if_abap_behv=>mk-on.
       result-%update = if_abap_behv=>auth-allowed.
+    ENDIF.
+
+    " Edit opens an active travel for a change, so whoever puts a check behind
+    " %update puts the same one here
+    IF requested_authorizations-%action-edit = if_abap_behv=>mk-on.
+      result-%action-edit = if_abap_behv=>auth-allowed.
     ENDIF.
 
     IF requested_authorizations-%delete = if_abap_behv=>mk-on.
@@ -86,6 +97,30 @@ CLASS lhc_travel IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD calculatetotalprice.
+
+    " runs whenever BookingFee changes. setInitialValues covers the creation
+    " and leaves a travel alone once it has a status, so a later change of
+    " the fee needs its own determination - the total is the fee, here
+    READ ENTITIES OF z2ui5_r_smps_trd IN LOCAL MODE
+      ENTITY travel
+        FIELDS ( bookingfee )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(travels).
+
+    MODIFY ENTITIES OF z2ui5_r_smps_trd IN LOCAL MODE
+      ENTITY travel
+        UPDATE FIELDS ( totalprice )
+        WITH VALUE #( FOR travel IN travels
+                      ( %tky       = travel-%tky
+                        totalprice = travel-bookingfee ) )
+      REPORTED DATA(total_reported).
+
+    reported = CORRESPONDING #( DEEP total_reported ).
+
+  ENDMETHOD.
+
+
   METHOD settravelid.
 
     " The readable number is only handed out when the draft really becomes
@@ -102,6 +137,10 @@ CLASS lhc_travel IMPLEMENTATION.
       RETURN.
     ENDIF.
 
+    " Good enough for a sample: MAX( ) is not safe against two users
+    " activating at the very same moment, and here nothing even notices -
+    " the key is the UUID, so both travels are saved with the same readable
+    " number. A productive business object draws it from a number range.
     SELECT SINGLE FROM z2ui5_t_smps_trd                 "#EC CI_NOWHERE
       FIELDS MAX( travel_id )
       INTO @DATA(max_id).
@@ -160,13 +199,18 @@ CLASS lhc_travel IMPLEMENTATION.
         CONTINUE.
       ENDIF.
 
+      " an empty date is not a wrong order - say which of the two it is
+      DATA(date_error) = COND string( WHEN travel-begindate IS INITIAL OR travel-enddate IS INITIAL
+                                      THEN `Begin date and end date are required`
+                                      ELSE `End date must not be before begin date` ).
+
       INSERT VALUE #( %tky = travel-%tky ) INTO TABLE failed-travel.
       INSERT VALUE #( %tky               = travel-%tky
                       %element-begindate = if_abap_behv=>mk-on
                       %element-enddate   = if_abap_behv=>mk-on
                       %msg               = new_message_with_text(
                                                severity = if_abap_behv_message=>severity-error
-                                               text     = 'End date must not be before begin date' ) ) INTO TABLE reported-travel.
+                                               text     = date_error ) ) INTO TABLE reported-travel.
 
     ENDLOOP.
 
@@ -181,8 +225,10 @@ CLASS lhc_travel IMPLEMENTATION.
         WITH VALUE #( FOR key IN keys
                       ( %tky          = key-%tky
                         overallstatus = 'A' ) )
+      FAILED DATA(update_failed)
       REPORTED DATA(update_reported).
 
+    failed   = CORRESPONDING #( DEEP update_failed ).
     reported = CORRESPONDING #( DEEP update_reported ).
 
     " an action with `result [1] $self` returns the changed instance, so the
@@ -207,8 +253,10 @@ CLASS lhc_travel IMPLEMENTATION.
         WITH VALUE #( FOR key IN keys
                       ( %tky          = key-%tky
                         overallstatus = 'X' ) )
+      FAILED DATA(update_failed)
       REPORTED DATA(update_reported).
 
+    failed   = CORRESPONDING #( DEEP update_failed ).
     reported = CORRESPONDING #( DEEP update_reported ).
 
     READ ENTITIES OF z2ui5_r_smps_trd IN LOCAL MODE

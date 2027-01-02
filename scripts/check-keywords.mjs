@@ -27,7 +27,7 @@
  * controls the sample actually builds (`smartfilterbar`, `feedlistitem`), and
  * the abap2UI5 API it demonstrates (`set_session_stateful`, `nav_app_call`).
  * Not the scaffolding every app has: `check_on_init`, `view_display` and
- * `_bind` appear in all 32 of them and therefore separate none of them.
+ * `_bind` appear in nearly all of them and therefore separate none of them.
  *
  * WHO NEEDS A LINE is decided from the source, not from a list kept by hand:
  * a class that implements `z2ui5_if_app` is an app and needs one; a class that
@@ -40,7 +40,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { scanSamples, scanOverview } from './lib/scan-samples.mjs';
+import { implementsApp, scanSamples, scanOverview } from './lib/scan-samples.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
@@ -68,7 +68,7 @@ const terms = new Set();
 for (const file of walk(SRC)) {
   const rel = path.relative(ROOT, file);
   const text = fs.readFileSync(file, 'utf8');
-  const isApp = /INTERFACES\s+z2ui5_if_app\s*\./i.test(text);
+  const isApp = implementsApp(text);
 
   if (!isApp) {
     helpers += 1;

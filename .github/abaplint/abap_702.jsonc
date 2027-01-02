@@ -1,6 +1,6 @@
-// The 7.02 downport of samples-stack: `npm run downport` on a copy of the
-// tree (never on the one you commit - abaplint --fix rewrites it), then this
-// config lints the result at v702. CI: the abap-702 workflow.
+// The 7.02 downport of samples-stack: `npm run check:702` downports a copy of
+// the tree with this config (never the one you commit - abaplint --fix
+// rewrites it) and lints the result at v702. CI: the check-702 workflow.
 //
 // Not every package has a 7.02 form, and the ones that do not are left out
 // here, each for the reason below (abap2UI5 backlog item

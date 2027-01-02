@@ -30,9 +30,11 @@ They come with the [flight reference scenario](https://github.com/SAP-samples/ab
 service bindings `/DMO/API_TRAVEL_U_V2` and `/DMO/UI_FLIGHT_R_V2` in ADT, and the
 paths above answer.
 
-Any two OData V2 services of your own system do just as well — swap the paths and
-the sample keeps working. That is also the way on a release below 1909, where the
-flight scenario does not install.
+Any two OData V2 services of your own system do just as well — swap the paths, and
+with them the entity sets and the properties the two tables bind: `Currency` and
+`Airport` are names of the flight services. With only the paths swapped the tables
+stay empty. That is also the way on a release below 1909, where the flight scenario
+does not install.
 
 ## The sample
 
@@ -45,8 +47,9 @@ Start it with `?app_start=z2ui5_cl_smps_app_315`, or from the overview app
 
 `315` attaches **two** models in one view via `cs_event-set_odata_model`, each under
 its own name, and binds one table to each: `{TRAVEL>/Currency}` and
-`{FLIGHT>/Airport}`. The column headers come from the metadata
-(`{TRAVEL>/#Currency/Currency/@sap:label}`), the cells from the entity.
+`{FLIGHT>/Airport}`. The column headers of the first table come from the metadata
+(`{TRAVEL>/#Currency/Currency/@sap:label}`), those of the second are plain text in
+the view; the cells come from the entity in both.
 
 That is the whole point of the sample: the model name is what keeps the two apart,
 so a view can carry as many services as the screen needs — next to each other,

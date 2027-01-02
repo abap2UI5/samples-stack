@@ -4,6 +4,15 @@ name: publish-702
 # without the packages that have no 7.02 form (.github/abaplint/abap_702.jsonc
 # names them and says why) - scripts/check-702.mjs --in-place on this fresh
 # checkout. Force-pushed on every push to main; never commit to 702 by hand.
+# A manual run does the same from main and is skipped on any other branch.
+#
+# The job that builds the tree runs `npm ci` - third-party code and its install
+# scripts - so it holds a read-only token and a checkout without credentials.
+# The tree travels as an artifact to `publish`, the one job with
+# contents: write, which runs nothing but git - the arrangement of
+# create-package-branches. build-namespace listens to this workflow by its
+# name and builds on a run that ended in success: a failed build skips
+# `publish` and leaves the run red, so 702 and its variant keep their state.
 
 on:
   push:
@@ -11,18 +20,25 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: publish-702
   cancel-in-progress: false
 
 jobs:
-  publish-702:
+  build:
+    # a dispatch runs on the branch it is started from, and the push below is
+    # a force-push: only main may become 702, and never from a fork
+    if: github.ref == 'refs/heads/main' && github.repository == 'abap2UI5/samples-stack'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: '22'
@@ -41,10 +57,43 @@ jobs:
           pkg.config = { ...pkg.config, renameLint: ".github/abaplint/abap_702.jsonc" };
           fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
         '
+    # the tree exactly as built: every file git would commit, nothing ignored
+    # (node_modules, abaplint output)
+    - name: Pack the tree
+      run: |
+        git add -A
+        git ls-files -z | tar --null -T - -czf "$RUNNER_TEMP/tree.tgz"
+    - name: Hand the tree over
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: branch-702
+        path: ${{ runner.temp }}/tree.tgz
+        if-no-files-found: error
+        retention-days: 1
+
+  # No npm here: a fresh checkout of the same commit, the tree laid over it,
+  # one commit, the push.
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.repository == 'abap2UI5/samples-stack'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: The tree the build job linted
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: branch-702
+        path: ${{ runner.temp }}/tree
     - name: Commit and push to 702
       run: |
-        git config --global user.name 'github-actions[bot]'
-        git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+        set -euo pipefail
+        git rm -rq .
+        tar -xzf "$RUNNER_TEMP/tree/tree.tgz" --exclude=.git
+        git config user.name 'github-actions[bot]'
+        git config user.email 'github-actions[bot]@users.noreply.github.com'
         git add -A
         git commit -m "generate 702 from ${GITHUB_SHA}"
         git push --force origin HEAD:702

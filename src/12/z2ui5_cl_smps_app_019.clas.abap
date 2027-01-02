@@ -1,5 +1,5 @@
 " @keywords rap eml determine action validation check on change valuestate messages without saving
-" @summary A determine action runs the validation of the business object while the user types - the quantity is checked on every change, and nothing is saved until Save
+" @summary A determine action runs the validation of the business object before the save - the quantity is checked on every change, and nothing is saved until Save
 "! <p class="shorttext synchronized">RAP Actions - Validate on Change with a Determine Action</p>
 "! Validations run at the save - a user who types a wrong value hears about it
 "! only when pressing Save. A DETERMINE ACTION runs them on demand instead.
@@ -14,12 +14,15 @@
 "!       ENTITY request
 "!         UPDATE FIELDS ( quantity ) WITH VALUE #( ( requestuuid = ... quantity = ... ) )
 "!         EXECUTE checkrequest FROM VALUE #( ( requestuuid = ... ) )
+"!       FAILED DATA(s_failed)
 "!       REPORTED DATA(s_reported).
 "!
 "!     ROLLBACK ENTITIES.
 "!
 "! The messages of the validation come back in REPORTED, with %element naming
-"! the field - the app puts them on the input as its value state. The
+"! the field - the app puts them on the input as its value state. FAILED
+"! without such a message means the update itself was refused - the request
+"! was decided or deleted in another session - and is no "accepted". The
 "! ROLLBACK discards the change again: the check saves nothing, Save does.
 CLASS z2ui5_cl_smps_app_019 DEFINITION PUBLIC.
 
@@ -113,17 +116,23 @@ CLASS z2ui5_cl_smps_app_019 IMPLEMENTATION.
                 )->a( n = `change`         v = client->_event( `CHECK` )
                 )->a( n = `enabled`        b = xsdbool( request_uuid IS NOT INITIAL ) ).
 
+    " leaving the field fires CHECK, and the click that left it was meant for
+    " a button: that event meets a roundtrip in flight, where a click is
+    " dropped. check_queue_last keeps it until the check has answered -
+    " without it the first press of Save after typing does nothing
+    DATA(s_queue) = VALUE z2ui5_if_client=>ty_s_event_control( check_queue_last = abap_true ).
+
     page->ele( `footer`
         )->ele( `OverflowToolbar`
             )->tag( `Button`
-                )->a( n = `press` v = client->_event( `GENERATE` )
+                )->a( n = `press` v = client->_event( val = `GENERATE` s_ctrl = s_queue )
                 )->a( n = `text`  v = `Reset Demo Data`
             )->tag( `Button`
-                )->a( n = `press` v = client->_event( `NEXT` )
+                )->a( n = `press` v = client->_event( val = `NEXT` s_ctrl = s_queue )
                 )->a( n = `text`  v = `Reload`
             )->tag( `ToolbarSpacer`
             )->tag( `Button`
-                )->a( n = `press`   v = client->_event( `SAVE` )
+                )->a( n = `press`   v = client->_event( val = `SAVE` s_ctrl = s_queue )
                 )->a( n = `text`    v = `Save`
                 )->a( n = `type`    v = `Emphasized`
                 )->a( n = `enabled` b = xsdbool( request_uuid IS NOT INITIAL ) ).
@@ -187,6 +196,17 @@ CLASS z2ui5_cl_smps_app_019 IMPLEMENTATION.
 
   METHOD request_check.
 
+    " a number that does not fit into an integer never reaches the attribute:
+    " it keeps its old value, and the check would accept that one. Cleared,
+    " so that Save cannot store the old value under the number on the screen
+    DATA(t_skipped) = client->get( )-t_model_skipped.
+    IF t_skipped IS NOT INITIAL.
+      CLEAR quantity.
+      value_state      = `Error`.
+      value_state_text = |{ t_skipped[ 1 ]-value } is not a quantity|.
+      RETURN.
+    ENDIF.
+
     " the change goes into the transactional buffer, the determine action
     " runs the validation against it - in ONE statement, so the validation
     " sees the new value
@@ -197,6 +217,7 @@ CLASS z2ui5_cl_smps_app_019 IMPLEMENTATION.
                         quantity    = quantity ) )
         EXECUTE checkrequest
         FROM VALUE #( ( requestuuid = CONV #( request_uuid ) ) )
+      FAILED DATA(s_failed)
       REPORTED DATA(s_reported).
 
     " nothing is saved - the check only asks. Without the ROLLBACK the change
@@ -211,6 +232,12 @@ CLASS z2ui5_cl_smps_app_019 IMPLEMENTATION.
     IF s_message-%msg IS BOUND.
       value_state      = `Error`.
       value_state_text = s_message-%msg->if_message~get_text( ).
+    ELSEIF s_failed-request IS NOT INITIAL.
+      " no message on the quantity, and still refused: the feature control
+      " does not let this request be changed any more (approved or rejected
+      " in another session), or it is gone. Silence is not an acceptance.
+      value_state      = `Error`.
+      value_state_text = `The business object refused the change - the request was decided or deleted in the meantime`.
     ELSE.
       value_state      = `Success`.
       value_state_text = `The business object accepts this quantity`.
@@ -231,7 +258,13 @@ CLASS z2ui5_cl_smps_app_019 IMPLEMENTATION.
 
     IF s_failed-request IS NOT INITIAL.
       ROLLBACK ENTITIES.
-      client->message_box_display( text = s_reported-request type = `error` ).
+      " decided in another session meanwhile: the feature control refuses,
+      " and may do so without a message - then only FAILED says why
+      IF s_reported-request IS INITIAL.
+        client->message_box_display( text = s_failed type = `error` ).
+      ELSE.
+        client->message_box_display( text = s_reported-request type = `error` ).
+      ENDIF.
       RETURN.
     ENDIF.
 

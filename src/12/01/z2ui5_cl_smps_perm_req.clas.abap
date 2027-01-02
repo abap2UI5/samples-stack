@@ -42,7 +42,8 @@ CLASS z2ui5_cl_smps_perm_req IMPLEMENTATION.
     " ONLY INSTANCE FEATURES restricts the question to feature control - GET
     " PERMISSIONS can also ask for the authorizations, global and per
     " instance. REQUEST names what we want to know; what is not requested
-    " comes back initial.
+    " comes back initial - and initial IS fc-o-enabled, so never read the
+    " answer to a question that was not asked.
     GET PERMISSIONS ONLY INSTANCE FEATURES OF z2ui5_r_smps_req
       ENTITY request
       FROM VALUE #( FOR uuid IN t_uuid ( requestuuid = uuid ) )

@@ -225,6 +225,19 @@ CLASS lhc_request IMPLEMENTATION.
   METHOD reject.
 
     " the parameter arrives per key in %param - one reason per request
+    MODIFY ENTITIES OF z2ui5_r_smps_req IN LOCAL MODE
+      ENTITY request
+        UPDATE FIELDS ( status note )
+        WITH VALUE #( FOR k IN keys WHERE ( %param-reason IS NOT INITIAL )
+                      ( %tky   = k-%tky
+                        status = cs_status-rejected
+                        note   = k-%param-reason ) )
+      FAILED DATA(update_failed)
+      REPORTED DATA(update_reported).
+
+    failed   = CORRESPONDING #( DEEP update_failed ).
+    reported = CORRESPONDING #( DEEP update_reported ).
+
     LOOP AT keys INTO DATA(key) WHERE %param-reason IS INITIAL.
 
       INSERT VALUE #( %tky = key-%tky ) INTO TABLE failed-request.
@@ -234,14 +247,6 @@ CLASS lhc_request IMPLEMENTATION.
                                  text     = 'A rejection needs a reason' ) ) INTO TABLE reported-request.
 
     ENDLOOP.
-
-    MODIFY ENTITIES OF z2ui5_r_smps_req IN LOCAL MODE
-      ENTITY request
-        UPDATE FIELDS ( status note )
-        WITH VALUE #( FOR k IN keys WHERE ( %param-reason IS NOT INITIAL )
-                      ( %tky   = k-%tky
-                        status = cs_status-rejected
-                        note   = k-%param-reason ) ).
 
     READ ENTITIES OF z2ui5_r_smps_req IN LOCAL MODE
       ENTITY request
@@ -270,7 +275,7 @@ CLASS lhc_request IMPLEMENTATION.
       ENTITY request
         CREATE FIELDS ( title quantity priority )
         WITH VALUE #( FOR key IN keys
-                      LET source = VALUE #( sources[ %tky = key-%tky ] OPTIONAL ) IN
+                      FOR source IN sources WHERE ( requestuuid = key-requestuuid )
                       ( %cid     = key-%cid
                         title    = COND #( WHEN key-%param-title IS NOT INITIAL
                                             THEN key-%param-title
@@ -284,6 +289,25 @@ CLASS lhc_request IMPLEMENTATION.
     mapped   = CORRESPONDING #( DEEP create_mapped ).
     failed   = CORRESPONDING #( DEEP create_failed ).
     reported = CORRESPONDING #( DEEP create_reported ).
+
+    " a source that is gone is refused by name - a copy made from nothing
+    " would fail at the save only, and with a message about its quantity
+    LOOP AT keys INTO DATA(missing).
+
+      IF line_exists( sources[ %tky = missing-%tky ] ).
+        CONTINUE.
+      ENDIF.
+
+      INSERT VALUE #( %cid        = missing-%cid
+                      %tky        = missing-%tky
+                      %fail-cause = if_abap_behv=>cause-not_found ) INTO TABLE failed-request.
+      INSERT VALUE #( %cid = missing-%cid
+                      %tky = missing-%tky
+                      %msg = new_message_with_text(
+                                 severity = if_abap_behv_message=>severity-error
+                                 text     = 'The request to copy no longer exists' ) ) INTO TABLE reported-request.
+
+    ENDLOOP.
 
   ENDMETHOD.
 

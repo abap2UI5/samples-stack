@@ -272,6 +272,14 @@ CLASS z2ui5_cl_smps_app_029 IMPLEMENTATION.
         RETURN.
     ENDTRY.
 
+    " a day number outside the calendar is no date, and a shift near the
+    " limit of an integer would overflow in the addition below
+    IF begin_shift NOT BETWEEN -3650 AND 3650 OR end_shift NOT BETWEEN -3650 AND 3650.
+      client->message_box_display( text = `A shift can be at most 3650 days`
+                                   type = `error` ).
+      RETURN.
+    ENDIF.
+
     IF NOT line_exists( t_travels[ selkz = abap_true ] ).
       client->message_box_display( `Select the travels to change first` ).
       RETURN.
@@ -319,6 +327,13 @@ CLASS z2ui5_cl_smps_app_029 IMPLEMENTATION.
     ENDIF.
 
     DATA(t_update) = updates_get( ).
+
+    " a second Apply starts without the refusals of the first one - a row
+    " that is fine by now would keep its old error otherwise
+    LOOP AT t_travels REFERENCE INTO DATA(travel) WHERE new_begin_date IS NOT INITIAL.
+      travel->state = `None`.
+      travel->status = `Will change`.
+    ENDLOOP.
 
     " one statement for every row - the key names the instance, and every
     " answer of the business object carries that key back

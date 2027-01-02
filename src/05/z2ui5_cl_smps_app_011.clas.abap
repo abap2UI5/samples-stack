@@ -1,5 +1,29 @@
 " @keywords rap business events ticket raise publish
 " @summary every create and update raises an entity event
+"! <p class="shorttext synchronized">Business Events - Ticket App</p>
+"! The trigger half of the package. Creating a ticket and changing its status
+"! are ordinary EML calls - nothing in this app knows about events:
+"!
+"!     MODIFY ENTITIES OF z2ui5_r_smps_tck
+"!       ENTITY Ticket
+"!         CREATE FIELDS ( title priority status )
+"!         WITH VALUE #( ( %cid = `CID_TICKET` title = ... ) )
+"!       FAILED DATA(failed)
+"!       REPORTED DATA(reported).
+"!
+"!     COMMIT ENTITIES RESPONSE OF z2ui5_r_smps_tck
+"!       FAILED DATA(commit_failed)
+"!       REPORTED DATA(commit_reported).
+"!
+"! The business object raises the events itself, in its additional save
+"! (RAISE ENTITY EVENT in z2ui5_cl_smps_bp_tck): TicketCreated for a create,
+"! StatusChanged with a payload for every update. They leave with the COMMIT
+"! and are consumed asynchronously by z2ui5_cl_smps_evt_tck, which writes the
+"! log that z2ui5_cl_smps_app_012 shows - so a row appears there a moment
+"! after the save here, not with it.
+"!
+"! What it needs: a release that carries RAP business events and their local
+"! handler - the README of this package says which.
 CLASS z2ui5_cl_smps_app_011 DEFINITION PUBLIC CREATE PUBLIC.
 
   PUBLIC SECTION.
@@ -88,21 +112,27 @@ CLASS z2ui5_cl_smps_app_011 IMPLEMENTATION.
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
     " --- create form ---
+    " maxLength is the length of the ticket's field: the form fields are
+    " strings, and the move into the shorter field would cut a longer text
+    " without a word
     page->ele( n = `SimpleForm` ns = `form`
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form`
             )->tag( `Label`
                 )->a( n = `text` v = `Title`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( ms_create-title )
+                )->a( n = `maxLength` v = `80`
+                )->a( n = `value`     v = client->_bind( ms_create-title )
             )->tag( `Label`
                 )->a( n = `text` v = `Priority (H / M / L)`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( ms_create-priority )
+                )->a( n = `maxLength` v = `1`
+                )->a( n = `value`     v = client->_bind( ms_create-priority )
             )->tag( `Label`
                 )->a( n = `text` v = `Status`
             )->tag( `Input`
-                )->a( n = `value` v = client->_bind( ms_create-status )
+                )->a( n = `maxLength` v = `10`
+                )->a( n = `value`     v = client->_bind( ms_create-status )
             )->tag( `Button`
                 )->a( n = `press` v = client->_event( `CREATE` )
                 )->a( n = `text`  v = `Create Ticket`
@@ -151,7 +181,8 @@ CLASS z2ui5_cl_smps_app_011 IMPLEMENTATION.
                 )->tag( `Text`
                     )->a( n = `text` v = `{PRIORITY}`
                 )->tag( `Input`
-                    )->a( n = `value` v = `{STATUS}`
+                    )->a( n = `maxLength` v = `10`
+                    )->a( n = `value`     v = `{STATUS}`
                 )->tag( `Text`
                     )->a( n = `text` v = `{CREATED_BY}`
                 )->tag( `Button`
@@ -215,8 +246,9 @@ CLASS z2ui5_cl_smps_app_011 IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_event_update.
-    " OPTIONAL: the uuid comes from the client, and the row it names may be
-    " gone by now - deleted in another session, or out of the top 50
+    " OPTIONAL: the uuid comes from the client, nothing guarantees a row for it.
+    " A ticket deleted in another session still has its row here - that one the
+    " business object refuses below
     DATA(uuid) = client->get_event_arg( ).
     DATA(s_ticket) = VALUE #( mt_tickets[ ticket_uuid = uuid ] OPTIONAL ).
     IF s_ticket IS INITIAL.
@@ -248,7 +280,8 @@ CLASS z2ui5_cl_smps_app_011 IMPLEMENTATION.
 
     IF commit_failed IS INITIAL.
       client->message_toast_display( |Ticket '{ s_ticket-title }' set to { s_ticket-status } - business event fired| ).
-      data_read( ).
+      " no data_read( ): the row already shows what was saved, and reading the
+      " table again would drop a status typed in another row and not saved yet
     ELSE.
       text = failure_text( action = `Update`
                            msg    = VALUE #( commit_reported-ticket[ 1 ]-%msg OPTIONAL ) ).

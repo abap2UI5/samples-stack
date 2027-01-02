@@ -12,13 +12,15 @@ whole lifecycle fits in a handful of statements.
 
 ## What you need
 
-**Release:** Cloud + Standard ≥ 7.54 (1909), the same as
-[`03`](../03/README.md) — draft handling adds nothing on top of EML.
+**Release:** Cloud + Standard ≥ 7.58 (2023), one release above
+[`03`](../03/README.md) — draft handling itself is older, but the behavior
+definition declares `draft action Activate optimized`, and that is what sets the
+floor.
 
 **Branch:** [`04-rap-draft`](https://github.com/abap2UI5/samples-stack/tree/04-rap-draft)
 — this package alone, without the other thirteen on your system.
 
-ABAP Platform >= 1909 or a BTP ABAP Environment. The draft enabled business object
+ABAP Platform >= 2023 or a BTP ABAP Environment. The draft enabled business object
 and its two tables come with this package ([`src/04/01`](01)).
 
 Fill the table with `Z2UI5_CL_SMPS_DATA_TRD` (F9 in ADT) or press *Regenerate Demo
@@ -48,7 +50,7 @@ first.
 | change a draft | `UPDATE … %is_draft = mk-on` | [`008`](z2ui5_cl_smps_app_008.clas.abap) |
 | leave draft mode | `EXECUTE Activate` / `Discard` | [`009`](z2ui5_cl_smps_app_009.clas.abap) |
 
-Start at `06` — it carries the one trick the other three reuse.
+Start at `006` — it carries the one trick the other three reuse.
 
 **Try it** with the four side by side, each opened from the overview in its own
 tab. In `Z2UI5_CL_SMPS_APP_007` press *Edit* on a travel: both description
@@ -56,9 +58,9 @@ columns now show the same text. Refresh `Z2UI5_CL_SMPS_APP_006` and the travel i
 marked *Draft*. Refresh `Z2UI5_CL_SMPS_APP_008`, change the description and press
 *Save Draft* — refresh `Z2UI5_CL_SMPS_APP_007` and only its draft column has the
 new text. Refresh `Z2UI5_CL_SMPS_APP_009` and *Activate* to carry the change into
-the active instance, or *Discard* to drop it. Each tab reads its list when it
-starts and when you press its own buttons, so a change made in another tab shows
-up after the refresh button in the table toolbar.
+the active instance, or *Discard* to drop it. No tab notices what another one
+did, so a change made elsewhere shows up after the refresh button in the table
+toolbar.
 
 **The complete app** puts all four together in one screen with popups, message
 handling and a refresh — roughly three times the size, and close to what a real app
@@ -84,16 +86,22 @@ READ ENTITIES OF z2ui5_r_smps_trd
   FAILED DATA(s_failed).
 ```
 
-**The draft actions** — a draft action needs the key and nothing else: which of the
+**The draft actions** — a draft action needs the key and no `%is_draft`: which of the
 two instances it works on is part of the action, not of the call. `%is_draft` is not
 even a component of the action import type.
 
 ```abap
-EXECUTE Edit     FROM VALUE #( ( %key-traveluuid = uuid ) )   " active -> new draft
+EXECUTE Edit     FROM VALUE #( ( %key-traveluuid = uuid       " active -> new draft
+                                 %param-preserve_changes = abap_true ) )
 EXECUTE Resume   FROM VALUE #( ( %key-traveluuid = uuid ) )   " draft  -> continue it
 EXECUTE Activate FROM VALUE #( ( %key-traveluuid = uuid ) )   " draft  -> active, validations run
 EXECUTE Discard  FROM VALUE #( ( %key-traveluuid = uuid ) )   " draft  -> gone, active untouched
 ```
+
+`Edit` is the one with a parameter, and leaving it out costs data: on a travel that
+already has a draft, `Edit` overwrites the draft with the active values. With
+`preserve_changes` it fails instead and the draft survives. The samples check for a
+draft first and call `Resume`, but that check is as old as the list on the screen.
 
 `Activate` is where the validations run, so it is the call whose `FAILED` and
 `REPORTED` you always evaluate — same as the `COMMIT` in [`03`](../03/README.md).

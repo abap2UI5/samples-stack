@@ -61,7 +61,7 @@ What the behavior definition declares, and what the samples use:
 |---|---|---|
 | ask what is allowed and grey out the rest | `GET PERMISSIONS ONLY INSTANCE FEATURES` | [`017`](z2ui5_cl_smps_app_017.clas.abap) |
 | propose, create, copy and reject with parameters | `READ … EXECUTE getdefaultsforcreate`, `EXECUTE createrequest / copyrequest / reject` with `%param` | [`018`](z2ui5_cl_smps_app_018.clas.abap) |
-| check a value while the user types, without saving | `UPDATE` + `EXECUTE checkrequest`, then `ROLLBACK ENTITIES` | [`019`](z2ui5_cl_smps_app_019.clas.abap) |
+| check a value as soon as it was changed, without saving | `UPDATE` + `EXECUTE checkrequest`, then `ROLLBACK ENTITIES` | [`019`](z2ui5_cl_smps_app_019.clas.abap) |
 | use the same business object through two contracts | EML on `Z2UI5_C_SMPS_REQ` and on `Z2UI5_R_SMPS_REQ`, `cl_abap_behv_aux` in the handler | [`020`](z2ui5_cl_smps_app_020.clas.abap) |
 
 **Ask, then act — but the business object decides.** `017` greys out what the

@@ -1,7 +1,8 @@
-// Draft enabled managed business object. with draft plus draft table is
-// all it takes - the runtime then offers the four draft actions Edit, Activate,
-// Discard and Resume plus the determine action Prepare, which the abap2UI5 app
-// z2ui5_cl_smps_app_010 calls with EML exactly like a Fiori Elements app would.
+// Draft enabled managed business object. What draft adds to the definition:
+// with draft, a draft table, a total etag, and the draft actions declared
+// below. The runtime implements them - Edit, Activate, Discard and Resume are
+// what the abap2UI5 app z2ui5_cl_smps_app_010 calls with EML, and Prepare is
+// run by Activate.
 managed implementation in class z2ui5_cl_smps_bp_trd unique;
 strict ( 1 );
 with draft;
@@ -25,9 +26,15 @@ etag master LocalLastChangedAt
   field ( readonly ) OverallStatus, TotalPrice;
   field ( readonly ) CreatedBy, CreatedAt, LastChangedBy, LastChangedAt, LocalLastChangedAt;
 
+  // mandatory is a hint to whoever builds a UI on this - the runtime checks
+  // nothing for it. What must not be empty needs a validation: CustomerId and
+  // the dates have one below, AgencyId has none and is saved empty
   field ( mandatory ) AgencyId, CustomerId, BeginDate, EndDate;
 
   determination setInitialValues on modify { create; }
+  // TotalPrice follows BookingFee for as long as the travel lives, not only
+  // at its creation - without this a changed fee leaves the old total behind
+  determination calculateTotalPrice on modify { field BookingFee; }
   // the readable number is only burned once the draft really becomes active
   determination setTravelId      on save   { create; }
 

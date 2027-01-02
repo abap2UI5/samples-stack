@@ -5,9 +5,8 @@
  *
  * `abaplint --fix` against .github/abaplint/abap_702.jsonc rewrites every
  * file it downports, so the check never runs on the tree you work in: it
- * copies src/ and the configs into a temporary folder, downports there
- * (npm run downport), lints the result at v702 and throws the copy away. 0
- * issues or exit 1.
+ * copies src/ and the configs into a temporary folder, downports there, lints
+ * the result at v702 and throws the copy away. 0 issues or exit 1.
  *
  * Not every package has a 7.02 form - RAP and EML, ABAP Push Channels, the
  * ABAP Cloud HTTP client. abap_702.jsonc leaves them out (global.exclude) and
@@ -16,10 +15,11 @@
  *
  *   node scripts/check-702.mjs              the check (npm run check:702)
  *   node scripts/check-702.mjs --in-place   the publish-702 workflow, on a
- *        fresh checkout: downport the working tree itself, lint it, and
- *        delete what abap_702.jsonc leaves out - the content of branch 702
+ *        fresh checkout: downport the working tree itself, lint it,
+ *        delete what abap_702.jsonc leaves out and regenerate SAMPLES.md and
+ *        catalogue.json for the rest - the content of branch 702
  */
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -57,6 +57,12 @@ try {
   status = lint.status ?? 1;
   if (status === 0 && inPlace) {
     for (const e of excluded) rmSync(path.join(dir, e.replace(/^\//, '')), { recursive: true, force: true });
+    // both list every package and link to its classes and README - on main's
+    // version of them those links are dead here (build-package-branch.mjs
+    // does the same for the one-package branches)
+    for (const generator of ['generate-samples-md.mjs', 'generate-catalogue.mjs']) {
+      execFileSync(process.execPath, [path.join(ROOT, 'scripts', generator)], { cwd: ROOT, stdio: 'inherit' });
+    }
   }
 } finally {
   if (!inPlace) rmSync(dir, { recursive: true, force: true });
