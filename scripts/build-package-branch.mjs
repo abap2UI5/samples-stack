@@ -15,7 +15,7 @@
 // CI checkout, never on a tree you still want.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 const REPO = 'abap2UI5/samples-stack';
@@ -104,16 +104,21 @@ lint.splice(
 );
 writeFileSync('abaplint.jsonc', lint.join('\n'));
 
-// 4. the package README stays where it is, so its links into its own package
-//    keep working - but everything pointing at another package has to leave
-//    the branch, because that package is not here any more
-const readme = join(SRC, pkg.dir, 'README.md');
-writeFileSync(
-  readme,
-  readFileSync(readme, 'utf8')
-    .replaceAll('](../../README.md)', `](${MAIN}/README.md)`)
-    .replace(/\]\(\.\.\/(\d\d)\/README\.md\)/g, `](${MAIN}/src/$1/README.md)`),
-);
+// 4. the README of every package that is here stays where it is, so its links
+//    into its own package keep working - but everything pointing at a package
+//    that is not here has to leave the branch. The shared packages count: 13
+//    brings src/03 along, whose README links to 04 and 05
+for (const dir of keep) {
+  const readme = join(SRC, dir, 'README.md');
+  if (!existsSync(readme)) continue;
+  writeFileSync(
+    readme,
+    readFileSync(readme, 'utf8')
+      .replaceAll('](../../README.md)', `](${MAIN}/README.md)`)
+      .replace(/\]\(\.\.\/(\d\d)\/README\.md\)/g, (link, target) =>
+        keep.has(target) ? link : `](${MAIN}/src/${target}/README.md)`),
+  );
+}
 
 // 5. a root README that says what this branch is, before anyone wonders why
 //    the other packages are missing
