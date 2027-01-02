@@ -46,11 +46,11 @@ Every area is self-contained and brings its own README. Pick the one you came
 for and try it out — the others can wait until you need them.
 
 > **Looking for one particular sample?**
-> **<https://abap2ui5.github.io/browser-playground/samples/>** is this catalogue as a
-> searchable page — together with the other two sample repositories: filter by
-> the technology you came for and by the release your system runs, and every
-> card says what the sample needs from that system before you install
-> anything.
+> **<https://abap2ui5.github.io/samples-site/>** is this catalogue as a
+> searchable page — together with the other two sample repositories: search by
+> what you came for, filter by UI5 library and by the UI5 release your system
+> runs, and read each sample before you install anything. What a sample needs
+> from the system beyond that is in the tables below.
 
 Building with an AI coding agent? The
 [AI page](https://abap2ui5.github.io/docs/get_started/ai.html) of the
@@ -64,9 +64,10 @@ The Claude Code plugin is two commands:
 
 ## Which package do I need?
 
-Most readers need exactly one. The fourteen areas are unrelated technologies, none
-depends on another — so find the row that says what you came to do, take that
-package, and skip the rest:
+Most readers need exactly one. The fourteen areas are unrelated technologies, and
+only `13` builds on another — its import and report samples work on the travels
+of `03`. So find the row that says what you came to do, take that package, and
+skip the rest:
 
 | You want to … | Package | It needs |
 |---|---|---|
@@ -81,7 +82,7 @@ package, and skip the rest:
 | Expose your app in the Fiori Launchpad — tile, startup parameters, cross-app navigation | [`src/09`](src/09/README.md) — Launchpad | a launchpad with a tile pointing at abap2UI5 |
 | Call a large language model from your app — a chat, or a table summarized by AI | [`src/10`](src/10/README.md) — AI / LLM | an HTTPS destination to an LLM endpoint (SM59 or BTP), or SAP's ABAP AI SDK |
 | Upload a file into a RAP business object through an action with a deep parameter | [`src/11`](src/11/README.md) — RAP File Upload | ≥ 2025, the release that carries deep action parameters with `@Semantics.largeObject`; the business object ships with the package |
-| Ask a business object what is allowed, call actions with parameters, factory actions and default values, validate while the user types | [`src/12`](src/12/README.md) — RAP Actions & Permissions | ≥ 2025; the business object ships with the package |
+| Ask a business object what is allowed, call actions with parameters, factory actions and default values, validate on every change before anything is saved | [`src/12`](src/12/README.md) — RAP Actions & Permissions | ≥ 2025; the business object ships with the package |
 | Read an uploaded Excel file, import it into a RAP business object, export a table as Excel, send it as a mail attachment | [`src/13`](src/13/README.md) — Excel & E-Mail | ≥ 2023 or ABAP Cloud; outbound mail configured for the mail sample |
 | Render Adobe Forms to PDF and download one or several as a ZIP | [`src/14`](src/14/README.md) — Adobe Forms | on-premise; Adobe Document Services configured |
 
@@ -140,20 +141,20 @@ is the higher of two floors:
 
 - *the ABAP the package is written in.* The branch `702` carries a 7.02
   downport of the packages that have a 7.02 form (not the RAP packages, not
-  `07` and not the ABAP Cloud half of `10`); on `main` and the package
-  branches **7.40 SP08 is the floor everywhere**. These
-  syntax floors are measured, not estimated: one abaplint run per release over the
-  tree, and the number in the table is the lowest release the package parses clean
-  at.
-- *the technology the package plays with.* EML alone would ask for 1909, but
-  the business objects these packages ship are written in younger behavior
-  definition syntax, and that is what sets the floor: `strict ( 2 )` lifts `03`
-  to 2022, `draft action Activate optimized` lifts `04` to 2023, the local
-  handler for RAP business events lifts `05` to 2023, a deep action parameter
-  carrying a file lifts `11` to 2025, default functions and the RAP context
-  class lift `12` to 2025, the XCO XLSX library and the ABAP Cloud mail API lift
-  `13` to 2023. These floors are read from the ABAP release news, not measured:
-  abaplint does not parse a behavior definition, so no run here can prove
+  `07` and not the ABAP Cloud and AI SDK transports of `10`); on `main` and the
+  package branches **nothing runs below 7.40 SP08**. This floor is measured, not
+  estimated: abaplint checks each package at the release `.github/packages.json`
+  declares as its `syntax`, and a statement that release does not have is an
+  error.
+- *the technology the package plays with.* EML alone would ask for 1909, but the
+  business objects these packages ship are written in younger behavior definition
+  syntax, and that is what sets the floor: `strict ( 2 )` lifts `03` to 2022,
+  `draft action Activate optimized` lifts `04` to 2023, the local handler for RAP
+  business events lifts `05` to 2023, a deep action parameter carrying a file
+  lifts `11` to 2025, default functions and the RAP context class lift `12` to
+  2025, the XCO XLSX library and the ABAP Cloud mail API lift `13` to 2023. These
+  floors are read from the ABAP release news, not measured: abaplint parses a
+  behavior definition the same way at every release, so no run here can prove
   them. If one of the packages does not activate on your system, it is out of
   reach and nothing else in this repository is affected.
 - *the HTTP client of the stack.* `10` calls a language model over HTTPS, and
@@ -201,7 +202,7 @@ You do not have to look a number up. `?app_start=z2ui5_cl_smps_app_000` lists
 starts each one in a new browser tab — so the overview stays where it is and
 several samples can run side by side. Its header button, *Regenerate Demo Data*,
 asks first and then deletes the demo data of the three RAP packages that have some (`03`, `04` and
-`12`) — every travel and every draft, yours included — and creates the demo set
+`12`) — every travel, every draft and every request that is not approved, yours included — and creates the demo set
 again.
 
 It is also the honest answer to *what does my system actually support*: the
@@ -221,7 +222,9 @@ errors for technology it never asked for.
 So every package additionally lives on **its own branch**. Each branch carries the
 number of the package it holds, so the abapGit branch dropdown lists them in the
 same reading order as the table above. Pick one and you import that package, the
-overview app and nothing else:
+overview app and nothing else — except what it shares with others: `03`, `04`,
+`11`, `12` and `13` bring the helper package `src/00` along, and `13` also brings
+`src/03`:
 
 | Branch | Package | Runs on |
 |---|---|---|
@@ -257,10 +260,14 @@ samples repository uses with its `SMP` token:
 
 ```
 Z2UI5_CL_SMPS_<object>    classes, including the behavior pools and event handlers
+Z2UI5_CX_SMPS_<object>    exception classes
+Z2UI5_IF_SMPS_<object>    interfaces
 Z2UI5_T_SMPS_<object>     persistent tables (Z2UI5_T_S<xx> where the rename has to take them, below)
 Z2UI5_D_SMPS_<object>     draft tables
 Z2UI5_E_SMPS_<object>     data elements
 Z2UI5_R_SMPS_<object>     CDS entities and their behavior definitions
+Z2UI5_C_SMPS_<object>     CDS projections and their behavior definitions
+Z2UI5_A_SMPS_<object>     CDS abstract entities - the parameters of actions
 Z2UI5_SD_SMPS_<object>    service definitions
 Z2UI5_SB_SMPS_<object>    service bindings
 ```
@@ -284,10 +291,12 @@ They carry the older `SMP` token (`Z2UI5_AMC_SMP_2`, `Z2UI5_APC_SMP_2`,
 
 ## Checks
 
-Locally, everything CI runs, in one command:
+Locally, every check in one command — with Node 22 or newer, and with the
+network, because abaplint clones abap2UI5 and the released SAP API:
 
 ```sh
 npm ci
+npx playwright install chromium   # once - the view check renders in a headless browser
 npm run check
 ```
 
@@ -296,10 +305,11 @@ and the view it builds, with a headless render of every view) and `npm run
 check:overview`. `npm run fmt:chains` applies the house chain layout.
 [`AGENTS.md`](AGENTS.md) has the conventions those checks enforce.
 
-Every `check-*` workflow below is a step of `npm run check`, and every step
-has its workflow — which is what makes a green run here mean a green run
-there. The last row is a build-and-publish job, not a check, and runs only
-in CI. The node checks carry no dependencies, so they take seconds.
+Every `check-*` workflow is a step of `npm run check`, and every step has its
+workflow. The last row is a build-and-publish job and runs only in CI — also on
+pull requests, where it lints every package alone and at its own release. So a
+pull request can still fail there after a green `npm run check`: a package that
+uses a statement newer than its release, or an object of another package.
 
 | Workflow | What it does |
 |---|---|
@@ -313,7 +323,7 @@ in CI. The node checks carry no dependencies, so they take seconds.
 | `check-atc` | the extended-check (SLIN/ATC) findings a script can decide — a `SELECT` without `WHERE` that does not say so, `sy-subrc` after a dynamic `ASSIGN`, a text symbol passed as a `string` |
 | `check-app-rules` | the shared abaplint rule block still matches its source in [abap2UI5](https://github.com/abap2UI5/abap2UI5) |
 | `check-prose-names` | every class name written in prose exists — including the sibling repositories' |
-| `check-framework-pin` | every abaplint config names the abap2UI5 branch it compiles against, and it is `main` — no stale feature branch, no duplicate `"branch"` key, no implicit default |
+| `check-framework-pin` | every abaplint config names the abap2UI5 branch it compiles against, and it is `main` (`702` for the 7.02 downport) — no stale feature branch, no duplicate `"branch"` key, no implicit default |
 | `check-released-api` | every package whose *Runs on* says Cloud, linted at Cloud against the released objects — an API ABAP Cloud does not release is an error |
 | `check-catalogue` | [`catalogue.json`](catalogue.json) and `catalogue-derived.json` still are what the generators would write — the same catalogue as data, committed for tooling that fetches one file instead of scanning the tree — and with them every package has a README row that parses, every app sits in a package, and none is missing its `@summary` or `@keywords` |
 | `create-package-branches` | rebuilds the fourteen per-package branches, each verified with abaplint at its own release before it is pushed |
@@ -330,9 +340,8 @@ tree nor one of those branches fails.
 
 This repository published its own searchable page until 2026-09-03 (`web/`,
 `check-web`, `deploy-web`, `check-family-nav`). It does not any more: one
-catalogue over all three sample repositories is published from the
-[playground](https://abap2ui5.github.io/browser-playground/samples/), and three pages
-that each had to explain that the other two existed were the reason for the
+catalogue over all three sample repositories is published as
+[samples-site](https://abap2ui5.github.io/samples-site/), and three pages that each had to explain that the other two existed were the reason for the
 shared family-nav block and the check policing its three copies.
 
 What is left is the data. [`catalogue.json`](catalogue.json) is what the tree
@@ -348,31 +357,36 @@ nothing.
 so a change that would break one of the branches fails while it can still be
 fixed. The job that builds and verifies a branch has a read-only token; the
 tree it verified goes as an artifact to `publish`, the one job that may push,
-which runs no npm and never runs for a pull request. Adding a package is one entry in `.github/packages.json`; neither the
-workflow nor the checks have to be touched.
+which runs no npm and never runs for a pull request. A new package is one entry
+in `.github/packages.json`, a row in each of the three tables of this page and a
+section in the overview app — `check-overview` names whatever is missing; neither
+the workflow nor the checks have to be touched.
 
-`check-702` downports a copy of the tree and lints it at v702, and
-`publish-702` pushes the result to the branch `702` - without the packages
-that have no 7.02 form, which `.github/abaplint/abap_702.jsonc` names (RAP and
-EML, APC/AMC, the ABAP Cloud and AI SDK transports of `src/10`).
-`check-rename` is the namespace rename (`npm run rename`, `build-rename` pushes
-`rename_<name>`) - without the packages that are not renamed (RAP, whose
-tables are too long for a renamed name and keep their names, and APC/AMC,
-whose handler's base class the lint dependency does not know, and MIME,
-whose objects abaplint does not rename into a namespace), which
-`package.json` `config.renameSkip` names. There is no
-`abap-cloud` counterpart either — several packages here are
-on-premise by design (`src/06` `ENQUEUE`, `src/07` APC/AMC), so a cloud syntax check
-over the whole tree would report expected errors rather than useful ones.
+`check-702` downports a copy of the tree and lints it at v702, and `publish-702`
+pushes the result to the branch `702` - without the packages that have no 7.02
+form, which `.github/abaplint/abap_702.jsonc` names (RAP and EML, APC/AMC, the
+ABAP Cloud and AI SDK transports of `src/10`). `check-rename` is the namespace
+rename (`npm run rename`; `build-rename` pushes `rename_<name>` on request,
+`build-namespace` keeps the branches `standard-#z2ui5#` and `702-#z2ui5#` in the
+namespace `/Z2UI5/`) - without the packages that are not renamed (RAP, whose
+tables are too long for a renamed name and keep their names, and APC/AMC, whose
+handler's base class the lint dependency does not know, and MIME, whose objects
+abaplint does not rename into a namespace), which `package.json`
+`config.renameSkip` names. There is no `abap-cloud` counterpart to `abap-standard`
+— several packages here are on-premise by design (`src/06` `ENQUEUE`, `src/07`
+APC/AMC), so a cloud syntax check over the whole tree would report expected errors
+rather than useful ones. The packages that do run on ABAP Cloud are checked for it
+by `check-released-api` and `create-package-branches`.
 
 Two things to know when you read the badges:
 
-- abaplint parses EML but does not resolve behavior definitions, so entity, alias and
-  action names inside EML statements are not checked, and neither are the
-  `.asbdef` files — the samples themselves are the reference here.
-- `RAISE ENTITY EVENT` and `FOR ENTITY EVENT` (`src/05`) are beyond the abaplint
-  parser as well, so that package reports parser errors on syntax that activates
-  fine in an ABAP system.
+- abaplint parses EML and the behavior definitions (`.asbdef`), but it does not
+  connect the two: of the names in an EML statement only the business object is
+  looked up — a wrong alias, action or field name passes, and so does a wrong
+  field name inside a behavior definition. Only an ABAP system finds those.
+- The event handler of `src/05`, `Z2UI5_CL_SMPS_EVT_TCK`, is not checked by abaplint:
+  `FOR EVENTS OF` and `FOR ENTITY EVENT` are newer than `v757`, the release the tree
+  is linted at, so `abaplint.jsonc` leaves its two ABAP files out.
 
 ## Troubleshooting
 
@@ -419,14 +433,13 @@ not migrated:
 
 Take whichever package matches the technology you already run — an OData service,
 a Gateway service, a RAP business object, an APC channel — and put an abap2UI5 app
-in front of it. None of these packages depends on another, and none of them is a
-prerequisite for using abap2UI5 at all: they are options you can reach for when
-they help.
+in front of it. None of these packages is a prerequisite for using abap2UI5 at
+all: they are options you can reach for when they help.
 
 If you are not sure which package that is, start at
-**<https://abap2ui5.github.io/browser-playground/samples/>**: pick the release your system runs
-and it shows you what is within reach, with the setup each sample needs on its
-card.
+[Which package do I need?](#which-package-do-i-need) — or look through the
+samples themselves at **<https://abap2ui5.github.io/samples-site/>**, one page per
+sample with its source.
 
 Something else you would like to see combined with abap2UI5? Open an issue or a
 pull request — the collection grows with the scenarios people bring to it.

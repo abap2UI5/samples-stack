@@ -60,17 +60,28 @@ share, and the overview app `z2ui5_cl_smps_app_000` in the root.
 `.github/packages.json` is the index: directory, branch name, title, the
 release the package needs, its abaplint syntax version, and the `shared`
 directories it takes with it. Adding a package means adding an entry there —
-the branch build, the abaplint version and the README table all read it.
+the branch build and its abaplint version read it — and, by hand, a row in each
+of the three README tables and a `render_package( )` section in the overview
+app, which `check:overview` compares with it. A package without a 7.02 form also
+goes on the `exclude` list of `abap_702.jsonc`, one the rename cannot take into
+`config.renameSkip`.
 
-Naming, enforced by `object_naming`:
+Naming:
 
 ```
 Z2UI5_CL_SMPS_<object>   classes, including behavior pools   (max 25 chars)
+Z2UI5_CX_SMPS_<object>   exception classes                   (max 25 chars)
+Z2UI5_IF_SMPS_<object>   interfaces
 Z2UI5_T_SMPS_<object>    persistent tables                   (max 16 chars)
 Z2UI5_T_S<xx>            persistent tables the rename takes  (max 11 chars)
 Z2UI5_D_SMPS_<object>    draft tables                        (max 16 chars)
 Z2UI5_R_SMPS_<object>    CDS root view entities + behavior definitions
+Z2UI5_C_SMPS_<object>    CDS projections + behavior definitions
+Z2UI5_A_SMPS_<object>    CDS abstract entities (action parameters)
 ```
+
+`object_naming` checks the classes and the tables; the other types have no key
+there, so for them the scheme is convention only.
 
 The 25-character cap is not ABAP's 30: the namespace rename (`npm run
 rename`) swaps the 5-character `z2ui5` namespace for one up to 10 long, which
@@ -121,9 +132,9 @@ What that costs you when you edit:
   it must not reference anything a branch might not have. It references samples
   BY NAME and resolves them at runtime for exactly that reason — and it carries
   its own url helper rather than calling one, because `src/00` travels only
-  with the two packages that name it in `shared`. `check:overview` fails on a
-  static `Z2UI5_*_SMPS_*` reference — a class, an interface, a table, a CDS
-  entity — that would not survive every branch.
+  with the packages that name it in `shared`. `check:overview` fails on a
+  static reference to an object of this repository — a class, an interface, a
+  table, a CDS entity — that would not survive every branch.
 - Each branch is linted at **its own** release before it is pushed, which is
   what makes the "Runs on" column in the README true rather than aspirational.
   A branch whose "Runs on" says Cloud is linted a second time at
@@ -145,7 +156,8 @@ What that costs you when you edit:
 ## 4. Build & verify
 
 ```sh
-npm ci
+npm ci                            # Node 22 or newer
+npx playwright install chromium   # once - without a browser check:abap2ui5 stops the run
 npm run check        # pin + abaplint + abap2UI5-linter + overview + keywords + titles + abapdoc + SAMPLES.md
                      # + catalogue.json + app-rules + atc + prose + catalogue-derived.json + released-api
                      # + 702 downport + namespace rename
@@ -164,18 +176,24 @@ fails, so a renamed package directory cannot pass as a partial checkout).
 between chain segments only — but it needs the ABAP to be *balanced* to know
 where a statement ends, so run `npm run lint` first if a chain is mid-edit.
 
-**Every script lives in `scripts/`**, plain node with no dependencies, and every
-one of them is run from the repository root. There is no second place: the
-scripts sat in `.github/scripts/` and in `scripts/` at the same time until
-2026-08-18, split by nothing but which two had been copied in from
-`abap2UI5/samples` — so "where does a new check go" had no answer, and the two
-halves could not share `lib/`. `scripts/` is what both sibling repositories use.
+**Every script lives in `scripts/`**, plain node, and every one of them is run
+from the repository root. Most need no `npm ci`; `generate-derived` runs the
+linter, and `check-released-api`, `check-702` and `rename` run abaplint. There
+is no second place: the scripts sat in `.github/scripts/` and in `scripts/` at
+the same time until 2026-08-18, split by nothing but which two had been copied
+in from `abap2UI5/samples` — so "where does a new check go" had no answer, and
+the two halves could not share `lib/`. `scripts/` is what both sibling
+repositories use.
 
 `.github/` keeps what GitHub reads: the workflows and `packages.json`, which
 is a workflow input. The README badges are not kept there: CI publishes them
 to the `badges` branch.
 
-**Every check has a workflow, and every workflow is in `npm run check`.** A
+**Every check has a workflow, and every `check-*` workflow is in `npm run
+check`.** What `npm run check` does not do is the pull request half of
+`create-package-branches`: each package linted alone, at its own release - to
+see it locally, run `scripts/build-package-branch.mjs <branch>` and `npm run
+lint` in a throwaway clone (the script rewrites the tree it runs in). A
 check only `npm run check` runs cannot make a pull request red, which is the
 same as not having it — `check:abapdoc` was in that state for its whole life.
 
@@ -193,21 +211,23 @@ and [samples-controls](https://github.com/abap2UI5/samples-controls) are
 consumers of that file, not peers of each other. abaplint has no `extends`, so
 the checked copy is the mechanism, and the block carries a header saying so.
 
-**The gate is `scripts/check-app-rules.mjs`** — `npm run check:app-rules`, the
-last step of `npm run check`, and the `check-app-rules` workflow on every pull
-request and push to `main`. It compares PARSED SETTINGS against the source,
-preferring an `abap2UI5` checkout next to this one and otherwise fetching it,
-and it is the one check here that needs the network: an unreachable source
-SAYS SO and passes, rather than turning this repository red because github.com
-is. It replaced a three-way peer comparison, which had no answer to which of
-three peers is right, went red in the *other* repositories when one drifted,
-and compared rule NAMES only — so flipping a rule to `false` to get a pull
-request through, the exact drift it existed to catch, read to it as no change
-at all. abap2UI5 checks the same thing from its side (`shared-file-gate.mjs`).
+**The gate is `scripts/check-app-rules.mjs`** — `npm run check:app-rules`, a
+step of `npm run check`, and the `check-app-rules` workflow on every pull
+request, on every push to `main` and once a day. It compares PARSED SETTINGS
+against the source, preferring an `abap2UI5` checkout next to this one and
+otherwise fetching it: an unreachable source SAYS SO and passes, rather than
+turning this repository red because github.com is. (`check:prose` does the same
+for the sibling repositories' names; everything that runs abaplint clones its
+dependencies and fails without the network.) It replaced a three-way peer
+comparison, which had no answer to which of three peers is right, went red in
+the *other* repositories when one drifted, and compared rule NAMES only — so
+flipping a rule to `false` to get a pull request through, the exact drift it
+existed to catch, read to it as no change at all. abap2UI5 checks the same thing
+from its side (`shared-file-gate.mjs`).
 
 Only `global`, `dependencies` and `syntax` are per repository (this one runs
 at `v757` against the full steampunk API, and silences the RAP event handler
-abaplint cannot parse) — plus exactly **one** rule: `object_naming`, which
+abaplint parses from `v758` on only) — plus exactly **one** rule: `object_naming`, which
 carries the `SMPS` token and is the only rule `check-app-rules` excludes from
 the comparison. It sits last in the file behind a marker that says so;
 everything above that marker must match the source.
@@ -225,8 +245,8 @@ everybody. Each pattern matches nothing under the other two `src/` trees:
   are CamelCase by definition (`Ticket`, `TravelUuid`, `Activate`), and the
   rule reads every one as a violation (31 findings, all correct ABAP).
 - `unused_variables` / `unused_methods` exclude the `bp_` behavior pools: a
-  handler's parameters are fixed by its signature, the runtime is what calls
-  it, and abaplint has no grammar for `RAISE ENTITY EVENT`.
+  handler's parameters are fixed by its signature, and the runtime is what
+  calls it.
 - `local_class_naming` excludes them too — `lhc_<entity>` is the name RAP
   mandates. `check_abstract` likewise: a behavior pool is `ABSTRACT FINAL` by
   definition.
@@ -246,6 +266,8 @@ everybody. Each pattern matches nothing under the other two `src/` trees:
   handler: it ends a failed request with `MESSAGE <exception> TYPE 'X'`, a
   short dump naming the exception, because `RAISE SHORTDUMP` needs 7.53 and
   this package runs from 7.50.
+- `prefer_raise_exception_new` excludes `Z2UI5_CL_SMPS_APP_485`: `src/06` runs
+  from 7.40 SP08, and `RAISE EXCEPTION NEW` is 7.52 syntax.
 - `cds_naming` takes the `Z2UI5_` namespace instead of SAP's per-category
   `ZI_` / `ZC_` / `ZR_` prefixes — the root view entities here are
   `Z2UI5_R_SMPS_<object>`.
@@ -273,8 +295,9 @@ gone.
   and what it needs. `src/03` and `src/04` are the reference for how much: the
   EML statement in the header, and comments where `%cid`, rollback semantics or
   "validations run at COMMIT" would otherwise surprise a reader.
-- The class description in `.clas.xml` (`<DESCRIPT>`) is what the overview app
-  shows. Keep it in Title Case and specific.
+- The class description in `.clas.xml` (`<DESCRIPT>`) is the title in
+  `SAMPLES.md` and `catalogue.json`; the overview app has a title of its own.
+  Keep it in Title Case and specific.
 - **The main page title starts with `abap2UI5 - `** — the first `Page` after
   each `Shell`, as a literal: `abap2UI5 - Smart Controls - SmartTable`. What
   follows is the sample's own name and is not prescribed (the RAP steps number
@@ -304,7 +327,7 @@ gone.
 
   A plain `"` comment and not `"!`, because an unknown `"! @tag` is reported by
   the extended check (SLIN/ATC). Lowercase, space separated, four to eight
-  terms. The convention is [abap2UI5/samples](https://github.com/abap2UI5/samples)'
+  terms (fewer than three fail the check). The convention is [abap2UI5/samples](https://github.com/abap2UI5/samples)'
   (its AGENTS.md §4), unchanged on purpose so one reader can read both
   repositories.
 
@@ -317,7 +340,7 @@ gone.
 
   Why it is gated: nothing about a missing line is broken. The app compiles,
   runs, and appears in the overview. The only symptom is that nobody looking
-  for it arrives — the overview's search box, `Ctrl+F` over a catalogue, and an
+  for it arrives — `Ctrl+F` over a catalogue, and an
   agent asking "is there already a sample for WebSockets" all come up empty in
   the same silent way. This repository ran that way for its whole life.
 
@@ -361,9 +384,8 @@ gone.
   working sample invisible in the app *and* on the page.
 
   **The row format is byte-for-byte abap2UI5/samples'**, on purpose: `mcp-server`'s
-  `examples` tool and `docs`' `link-samples.mjs` already parse those rows with a
-  regex. Neither reads this repository yet, and the identical shape is what
-  makes that a configuration change over there rather than a second parser.
+  `examples` tool parses those rows with one regex for all three repositories
+  wherever a checkout has no `catalogue.json` it can read.
   Changing the shape is not a cosmetic decision — a row that stops matching is
   a row that silently is not there.
 - **[`catalogue.json`](catalogue.json) is the catalogue as data** — generated
@@ -385,23 +407,30 @@ gone.
 
 1. Pick the package by what the sample **needs from the system**. If the answer
    is "nothing but abap2UI5", it belongs in `abap2UI5/samples`.
-2. Name it `Z2UI5_CL_SMPS_APP_<no>`, following the numbers already in the
-   package.
-3. Add it to the overview app's catalogue in `z2ui5_cl_smps_app_000` — by name,
-   never with a static reference.
-4. Give it a `" @keywords` line as its first line (§6) — what somebody would
-   type who does not know your sample exists.
-5. Say what it needs in the package README if it needs anything new.
+2. Name it `Z2UI5_CL_SMPS_APP_<no>` with the next free number of the
+   **repository** — the numbers run across the packages, so the one after the
+   last of your package is usually taken.
+3. Give it a `" @keywords` line as its first line and a `" @summary` line under
+   it (§6) — what somebody would type who does not know your sample exists, and
+   one sentence on what it shows.
+4. Add it to the overview app's catalogue in `z2ui5_cl_smps_app_000` — by name,
+   never with a static reference, and with the `@summary` as its `detail`.
+5. Add it to the sample table of the package README, and say there what it needs
+   if it needs anything new.
 6. `npm run samples:md`, `npm run catalogue` and `npm run derived`, and commit
    `SAMPLES.md`, `catalogue.json` and `catalogue-derived.json` with it (§6, §8).
 7. `npm run check`.
 
-## 8. The catalogue — published from the playground
+## 8. The catalogue — published as samples-site
 
-**<https://abap2ui5.github.io/browser-playground/samples/>** — every sample of this
+**<https://abap2ui5.github.io/samples-site/>** — every sample of this
 repository, of `abap2UI5/samples` and of `abap2UI5/samples-controls`,
-searchable, for somebody who has installed nothing yet and is asking whether
-their system can run any of it.
+searchable, with a page per sample, for somebody who has installed nothing yet.
+It is built in `abap2UI5/samples-site` from the catalogue data the playground's
+deploy collects; the playground's old address
+(`…/browser-playground/samples/`) forwards to it. It filters by UI5 library and
+UI5 release only - what a sample needs from the ABAP system (`runsOn`, `needs`)
+is in the data and not on the page, so the README tables stay the place for it.
 
 This repository published its own page for that until 2026-09-03 (`web/`, three
 hand-written files plus a generated `apps.json` and thumbnails, `check-web`,
@@ -424,11 +453,12 @@ too, and so that a sample here does not silently drop out of a release-filtered
 list. `scripts/generate-derived.mjs` gets both out of an `@abap2UI5/linter`
 pass over the classes on `main` — `stats.types` and the `*-too-new` findings.
 
-- **Not every sample here is view code.** Several are the backend half of a
-  story — a RAP behaviour, an OData service, an APC handler — and the linter
-  finds no chain in them. Those carry `noChain: true` rather than an empty
-  control list: *builds nothing* and *is not a view* are different answers, and
-  a consumer must not read the first as the second.
+- **A sample need not be view code.** One the linter finds no chain in carries
+  `noChain: true` rather than an empty control list: *builds nothing* and *is
+  not a view* are different answers, and a consumer must not read the first as
+  the second. None does today - all 52 app classes build a view, and the
+  backend halves of a story (behavior pools, the APC handler) are no apps, so
+  they are in neither file.
 - **Two files rather than more columns.** Everything committed-fact is in
   `catalogue.json` already, and that file is offline and dependency-free on
   purpose (§6). The derived half needs the linter, so it lives beside it, keyed
@@ -440,7 +470,8 @@ pass over the classes on `main` — `stats.types` and the `*-too-new` findings.
   the library list it decides "runs here" against. Identical file shape and
   identical reasoning in the two sibling repositories.
 - **`check-catalogue` is the gate** (its own workflow, and part of `npm run
-  check`): both generators with `--check`. It absorbed what `check-web` really
+  check`): both generators with `--check`, and `check-catalogue-contract.mjs`,
+  which holds the published shape of the file. It absorbed what `check-web` really
   asserted — a package with no README row, a row whose cells no longer parse,
   an app in a directory that is no package, a sample with no `@summary` or
   `@keywords` — because all four were already in `generate-catalogue.mjs`
@@ -452,25 +483,11 @@ pass over the classes on `main` — `stats.types` and the `*-too-new` findings.
   nothing beyond abap2UI5* — plus a technology chip that filters fourteen groups
   down to itself. `SAMPLES.md` and both JSON files keep it; their reader is in
   the repository already.
-- **Thumbnails** were photographed on every deploy by
-  `scripts/generate-screenshots.mjs`, with the abap2UI5-linter's render
-  harness. The script went with the page and the playground's deploy takes them
-  now (`tools/build-thumbs.mjs` over there, served at
-  `/playground/samples/thumbs/<class>.png`), from the same harness against the
-  same `main`, so what a card shows is still what the render gate checks. Expect gaps, and expect the same ones:
-  re-measured over this corpus (2026-09, `screenshotFiles( )` over `src` at the
-  pinned runtime, a corpus of 32 app classes then, 52 today) **19 of the 32 app
-  classes photograph, 24 of the 37 documents they build**, and the 13 that do not are the same three stable categories the
-  first measurement (2026-08, 18 of 31) found — `sap.ui.comp` controls
-  (SAPUI5-only, absent from the harness's OpenUI5 runtime: 7 of the 9 Smart
-  Controls samples — SmartFilterBar, SmartForm, SmartVariantManagement,
-  SmartChart), `z2ui5.cc` custom controls that do not load headless (the
-  WebSocket, MIME-audio and Smart Multi Input samples), and three RAP samples
-  whose `ObjectStatus` gets an empty `state` from the mock model. The count
-  moved because the corpus grew, not the failure set: it is the same thirteen
-  classes. A card
-  without a picture is normal here, not broken, and a change to the harness
-  rather than to those classes is what would fix it.
+- **The page shows no thumbnails.** This repository's own page had them
+  (`scripts/generate-screenshots.mjs`, gone with it). Whoever brings them back
+  should expect gaps: the render harness carries OpenUI5, so the `sap.ui.comp`
+  samples of `src/02` do not draw in it, and neither do the `z2ui5.cc` custom
+  controls.
 
 ## Metadata: what goes on the class, and what goes beside it
 
